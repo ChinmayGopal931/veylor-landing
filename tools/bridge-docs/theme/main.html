@@ -1,57 +1,9 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.is_homepage %}Veylor bridge{% else %}{{ page.title }}{% endif %} · {{ config.site_name }}</title>
-  <meta name="description" content="{{ page.meta.description | default(config.site_description) }}">
-  <meta name="theme-color" content="#111113">
-  <link rel="canonical" href="{{ page.canonical_url }}">
-  <link rel="icon" href="https://veylor.cash/icon.png">
-{% set bridge = page.file.src_uri != 'security/release-verification.md' %}
-{% if bridge %}
-  <link rel="alternate" type="text/plain" href="{{ 'llm.txt' | url }}" title="Full guide for agents">
-{% endif %}
-  <link rel="stylesheet" href="{{ 'guide.css' | url }}">
-</head>
-<body{% if page.is_homepage %} data-bridge-home{% endif %}>
-  <a class="skip" href="#guide">Skip to guide</a>
-  <header><div class="bar">
-    <a class="brand" href="https://veylor.cash/" aria-label="Veylor home"><svg viewBox="-1 -1 85 16" aria-hidden="true"><path d="M0 0L4 14L6 14L10 0M24.5 0L14.5 0L14.5 14L24.5 14M17.1 7L23 7M29 0L34 7L39 0M34 7L34 14M43.5 0L43.5 14L53.5 14M61 0L68 0L68 11L65 14L58 14L58 3ZM72.5 14L72.5 0L80 0L82.5 2.5L82.5 4.5L80 7L72.5 7M79 7L82.5 10.5L82.5 14"/></svg></a><span class="divider">/</span> Docs
-    <a class="releases" href="https://veylor.cash/releases/">Wallet releases ↗</a>
-  </div></header>
-  <div class="layout">
-    <aside><nav aria-label="Documentation">
-      <div class="doc-index">
-{% for item in nav.pages %}
-        <a href="{{ item.url | url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
-{% endfor %}
-      </div>
-      <details id="sections" open><summary class="label">In this guide</summary>
-      <div class="section-links">
-{% for heading in page.toc %}{% for section in heading.children %}
-      <a href="{{ section.url }}">{{ section.title }}</a>
-{% endfor %}{% endfor %}
-      </div></details>
-{% if bridge %}
-      <div class="agent-tools"><button id="copy-guide" type="button" hidden>Copy guide for agent</button>
-        <a id="agent-source" href="{{ 'llm.txt' | url }}">Read full Markdown ↗</a></div>
-{% endif %}
-    </nav></aside>
-    <main id="guide">
-{% if page.file.src_uri in ('quickstart.md', 'api.md') %}
-      <p class="network"><i aria-hidden="true"></i>Zcash testnet <span aria-hidden="true">→</span> Ethereum Sepolia</p>
-{% elif bridge %}
-      <p class="network">Zcash <span aria-hidden="true">↔</span> Ethereum</p>
-{% else %}
-      <p class="network">Wallet security</p>
-{% endif %}
-      {{ page.content }}
-{% if page.next_page %}
-      <p class="next-guide"><a href="{{ page.next_page.url | url }}">Next guide · {{ page.next_page.title }} →</a></p>
-{% endif %}
-    </main>
-  </div>
-  <script src="{{ 'guide.js' | url }}" defer></script>
-</body>
-</html>
+{% extends "base.html" %}
+{% block extrahead %}
+  {{ super() }}
+  <link rel="alternate" type="text/plain" href="{{ 'llm.txt' | url }}" title="Veylor documentation for agents">
+{% endblock %}
+{% block content %}
+  {% if page and page.file.src_uri == "index.md" %}<div class="intro-page" data-home></div>{% endif %}
+  {{ super() }}
+{% endblock %}

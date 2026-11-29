@@ -1,20 +1,66 @@
 site_name: Veylor Docs
-site_description: Swap shielded ZEC for 0zkUSDC or regular USDC on Ethereum, receive funds in Veylor, and integrate the testnet bridge API.
+site_description: Use the Veylor wallet, understand the shielded atomic bridge, and build with the testnet API.
 site_url: https://docs.veylor.cash/
 nav:
-  - Introduction: index.md
-  - Testnet quickstart: quickstart.md
-  - Swap protocol: protocol.md
-  - Bridge API reference: api.md
-  - Verify a wallet download: security/release-verification.md
+  - Getting started:
+      - What is Veylor?: index.md
+      - Networks and availability: networks.md
+      - Common questions: faq.md
+  - Wallet:
+      - Set up your wallet: wallet/index.md
+      - Shield and send ZEC: wallet/zcash.md
+      - Receive, send and withdraw: wallet/transfers.md
+      - Make a swap: wallet/swaps.md
+  - Releases:
+      - Downloads and release notes: releases.md
+      - Verify a download: security/release-verification.md
+  - Bridge protocol:
+      - How atomic swaps work: protocol.md
+      - What stays private?: bridge/privacy.md
+      - Prices and fees: bridge/fees.md
+      - Deadlines and refunds: bridge/recovery.md
+  - Bridge API:
+      - Testnet quickstart: quickstart.md
+      - API reference: api.md
+  - AI resources:
+      - Using Veylor with agents: ai/index.md
 docs_dir: content
 site_dir: site
 theme:
-  name: null
+  name: material
   custom_dir: theme
-plugins: []
+  logo: assets/veylor-mark.png
+  favicon: assets/veylor-mark.png
+  font: false
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.path
+    - search.highlight
+plugins:
+  - search
 markdown_extensions:
-  - fenced_code
   - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+extra_css:
+  - assets/docs.css
+extra_javascript:
+  - assets/docs.js
 hooks:
   - agent_guide.py

@@ -479,6 +479,30 @@ main > .section + .section::after {
 .st-coin { filter: drop-shadow(0 0 8px rgba(255, 46, 62, 0.65)); }
 .st-badge { opacity: 0; }
 .st-coin.shielded .st-badge { opacity: 1; }
+/* Compact view of this same figure embedded in the protocol documentation. */
+html.swap-view { scroll-behavior: auto; overflow: hidden; }
+.swap-view body > :not(main), .swap-view main > :not(#how), .swap-view #how > :not(.stage) { display: none; }
+.swap-view body::before, .swap-view body::after { display: none; }
+.swap-view body, .swap-view main, .swap-view #how { margin: 0; padding: 0; min-height: 0; }
+.swap-view #how .stage { width: 100%; margin: 0; opacity: 1; transform: none; }
+.swap-view .stage-art { max-width: 420px; }
+.swap-view .stage-lists { display: grid; }
+.swap-view .stage[data-scene] .stage-steps[data-steps] { display: block; grid-area: 1 / 1; }
+.swap-view .stage[data-scene="settles"] [data-steps="stalls"],
+.swap-view .stage[data-scene="stalls"] [data-steps="settles"] { visibility: hidden; }
+.swap-view .stage[data-at] .stage-steps li:not(.on):not(.past) b { color: #c3c1c4; }
+.swap-view .stage[data-at] .stage-steps li:not(.on):not(.past) small { color: #a7a4aa; }
+@media (min-width: 620px) {
+  .swap-view .stage-body { grid-template-columns: 1.05fr 1fr; }
+  .swap-view .stage-art { order: 0; align-self: center; }
+}
+@media (max-width: 619px) {
+  .swap-view .stage-art { max-width: 260px; padding: 10px 6px 0; }
+  .swap-view .stage-head { padding: 10px 12px; }
+  .swap-view .stage-steps button { padding: 8px 12px; }
+  .swap-view .stage-steps b { font-size: 16px; }
+  .swap-view .stage-steps small { font-size: 14px; }
+}
 .facts { margin-top: 16px; }
 
 /* The comparison's table sits under its two routes. */

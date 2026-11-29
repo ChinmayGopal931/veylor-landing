@@ -90,6 +90,14 @@
 
   /* ---- How it works: the stage plays a swap, then the same swap stalling ---- */
   var stage = document.querySelector('[data-stage]');
+  if (stage && root.classList.contains('swap-view') && window.parent !== window) {
+    var reportStageHeight = function () {
+      window.parent.postMessage({ type: 'veylor-swap-height', height: Math.ceil(stage.getBoundingClientRect().height) }, '*');
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(reportStageHeight).observe(stage);
+    window.addEventListener('resize', reportStageHeight);
+    reportStageHeight();
+  }
   if (stage) {
     var SVG = 'http://www.w3.org/2000/svg';
     var START = { usdc: [412, 150], zec: [68, 290], you: [68, 200], bridge: [412, 200] };
@@ -473,7 +481,7 @@
     if (ac) SOUNDS[name](ac.currentTime + 0.005);
   }
 
-  if (AudioCtx) {
+  if (AudioCtx && !root.classList.contains('swap-view')) {
     // Create the context on the first gesture, so the first sound is not lost.
     var gestures = ['mousedown', 'pointerup', 'touchend', 'keydown'];
     var unlock = function () {

@@ -1,0 +1,34 @@
+# Using Veylor with agents
+
+Give an agent Veylor’s documentation before asking it to build a wallet integration or fetch a quote. The public API runs on Zcash testnet and Ethereum Sepolia. The public mainnet API is coming soon.
+
+## Load the documentation
+
+[Open llm.txt](https://docs.veylor.cash/llm.txt)
+
+The single Markdown file contains the wallet guides, supported payout routes, swap protocol, fees, refund rules, testnet quickstart and API reference. It is generated with the website. Give a web-enabled agent the URL, or save the file and attach it as context in your coding assistant.
+
+```bash
+curl -fsSL https://docs.veylor.cash/llm.txt -o veylor-docs.md
+```
+
+## Ask for a quote first
+
+This is a first task you can paste into an agent with HTTP access. It reads deployment data and requests a disposable quote. It requires no wallet or test funds.
+
+```text
+Read https://docs.veylor.cash/llm.txt. On Veylor testnet, preview one
+forward quote with units=1000000, as in the quickstart. I want to swap
+TAZ for shielded Sepolia tUSD.
+Verify the network, contract and token against the quickstart.
+Report the TAZ deposit, any separate nonrefundable open fee, the gross tUSD,
+the relayer fee, the tUSD left for shielding, and when the quote and fee expire.
+Explain which costs could still change the final balance.
+Stop after the quote. Do not accept it, sign anything or send funds.
+```
+
+Check that the answer identifies **TAZ**, **Sepolia tUSD** and the quote expiry. The deposit and opening fee are separate amounts in zatoshis. A relayer quote is in token base units. The amount left for shielding can still be reduced by Railgun’s fee. [Read a quote](../quickstart.md#preview-a-quote)
+
+## Move from a quote to an integration
+
+Decide whether the user wants a Railgun payout or regular tokens at a public address before requesting an executable quote. Have the wallet verify the escrow itself, enforce the user’s fee and spend limits, and persist state before broadcasting each payment. A funded run requires authorization to spend test assets. Keep seed phrases and signing keys in the local wallet, outside prompts and API requests. [API reference](../api.md) · [Recovery after an interruption](../bridge/recovery.md)

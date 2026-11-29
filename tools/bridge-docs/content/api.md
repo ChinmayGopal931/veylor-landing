@@ -2,6 +2,8 @@
 
 The public testnet gateway is `https://api-testnet.veylor.cash`. It serves the maker and relayer routes below. An HTTP quote is enough to preview a price. A wallet is needed to authorize a swap, verify escrow on Ethereum, create a shielded Zcash payment and recover it if the swap refunds.
 
+The public mainnet API is coming soon. For a first request and sample fee calculation, follow the [testnet quickstart](quickstart.md).
+
 ## Forward API reference
 
 Use these routes for shielded TAZ to Sepolia tUSD. Append each path to the gateway URL. POST requests use JSON. For a custom wallet, use the public Rust client to construct proofs, check the contract and determine when to reveal the user share.

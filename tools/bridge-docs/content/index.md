@@ -1,31 +1,29 @@
-# Veylor bridge
+# What is Veylor?
 
-Veylor is a self-custodial wallet and a bridge between Zcash and Ethereum. You can swap shielded ZEC for USDC on Ethereum, or swap USDC held in Railgun back to shielded ZEC.
+Veylor is an open-source, self-custodial Zcash wallet with an atomic bridge to Ethereum. You can swap shielded ZEC for USDC in Railgun’s shielded pool and back. Veylor calls that private USDC balance **0zkUSDC**.
+
+## Get started
+
+- **[Use the wallet](wallet/index.md)**
+  Install Veylor, back up your recovery phrase and receive your first payment.
+- **[Build with the API](quickstart.md)**
+  Get a testnet quote for TAZ to Sepolia tUSD before funding a wallet.
+- **[Understand the bridge](protocol.md#watch-a-forward-swap)**
+  Follow a swap from the first quote to settlement or refund.
+- **[Build with an AI agent](ai/index.md)**
+  Load the Markdown guide and ask for a testnet quote.
 
 ## Where the funds go
 
-| You start with | You receive | How |
+| You start with | You want to receive | How to get there |
 | --- | --- | --- |
-| Shielded ZEC | **0zkUSDC** in your Railgun balance | The Veylor wallet’s swap shields the payout to your `0zk` address. |
-| Shielded ZEC | **Regular USDC** at a public Ethereum `0x` address | In Veylor, complete the shielded swap, then choose **Withdraw**. The bridge API also supports a direct payout to the signing Ethereum account. |
-| **0zkUSDC** in Railgun | **Shielded ZEC** in your Zcash wallet | Start a reverse swap using your Railgun balance. |
+| Shielded ZEC | **0zkUSDC** in Railgun | Swap in Veylor. The payout goes into your wallet’s shielded Ethereum balance. |
+| Shielded ZEC | **Regular USDC** at a public Ethereum address | In Veylor, swap and then choose **Withdraw**. An API client can also choose a direct payout to its signing Ethereum account. |
+| **0zkUSDC** in Railgun | **Shielded ZEC** | Start a reverse swap. Your wallet verifies the Zcash deposit before authorizing settlement. |
+| **Regular USDC** in an Ethereum wallet or exchange | **Shielded ZEC** | Send USDC on Ethereum to your Veylor deposit address. Once it shields, swap the resulting 0zkUSDC for ZEC. |
 
-**0zkUSDC** is Veylor’s name for USDC held in Railgun’s shielded pool on Ethereum. A regular USDC payout or withdrawal makes the recipient address and amount visible on Ethereum. The ZEC side stays in Zcash’s shielded pool. Ethereum escrow activity is public for both payout routes. [How Veylor bridges the two chains](https://veylor.cash/how-it-works/)
+ZEC stays in Zcash’s shielded pool throughout a bridge swap. On Ethereum, the escrow amount and timing are public. A public USDC withdrawal also exposes its destination and amount. [What stays private?](bridge/privacy.md)
 
-## Use the wallet
+## Availability
 
-Veylor is self-custodial. Your wallet holds the keys that authorize Zcash payments and access your Railgun balance. One recovery phrase restores both balances. The maker supplies the other side of a trade, and the relayer submits authorized Ethereum transactions. Neither needs your recovery phrase. [Get the Veylor wallet](https://veylor.cash/releases/)
-
-The wallet’s **Receive** screen also accepts both forms of USDC without a bridge swap. Choose **0zkUSDC** for a transfer from another Railgun wallet and share your `0zk` address. Choose **USDC** for a transfer from an exchange or Ethereum wallet and share your Veylor `0x` deposit address. Veylor shields eligible deposits into your Railgun balance for a fee. You can then use that balance to buy shielded ZEC. [Receiving USDC in Veylor](https://veylor.cash/#paid)
-
-## Try the bridge on testnet
-
-The quickstart uses **TAZ** on Zcash testnet and **tUSD** on Ethereum Sepolia. Start by asking the maker for a quote. You can inspect the deposit, fees, expiry and expected payout before funding a test wallet. [Open the testnet quickstart](quickstart.md)
-
-For a first agent task, ask it to **fetch one testnet quote, report the TAZ deposit, any nonrefundable fee, the tUSD available for shielding after the relayer’s fee, and the expiry, then stop before spending**. Agents can read the complete introduction, protocol, quickstart and API reference in one request. [Full guide for agents](https://docs.veylor.cash/llm.txt)
-
-## Understand a swap before building
-
-A forward swap can involve two distinct payments on Zcash. The maker may ask for a small fee to cover the cost of opening escrow. The wallet sends the principal only after verifying that the promised tokens are locked. In the reverse direction, the wallet funds Ethereum escrow first and approves settlement only after it can see the ZEC on Zcash. [Follow both directions and their refund paths](protocol.md)
-
-Use the API reference when implementing a wallet. It maps the HTTP requests to the client checks and saved state needed to finish or recover a swap. [Wallet integration and API reference](api.md)
+The wallet and its bridge run on mainnet in a capped beta. The public developer API is available on **testnet**. The public **mainnet API is coming soon**. [Downloads and release notes](releases.md) · [Networks and availability](networks.md) · [Common questions](faq.md)

@@ -191,9 +191,9 @@ Veylor release starts using a new service, add it there and change the
 
 [docs.veylor.cash](https://docs.veylor.cash/) hosts the testnet bridge guide and
 [wallet release verification](https://docs.veylor.cash/security/release-verification/).
-The introduction, protocol, testnet quickstart and API reference live under
-`tools/bridge-docs/content/`. The build joins those four chapters into one
-complete Markdown guide at `/llm.txt`.
+The Material for MkDocs site groups wallet, releases, bridge protocol, public API
+and AI guides under `tools/bridge-docs/content/`. Its navigation in `mkdocs.yml`
+also sets the chapter order of the single generated handbook at `/llm.txt`.
 Edit `tools/bridge-docs/content/security/release-verification.md` for wallet
 verification. Its worked examples name specific releases. Each newly generated
 releases page supplies the exact filename, workflow and tagged commit in the
@@ -204,7 +204,7 @@ bookmarks to the corresponding page on the docs subdomain.
 From the repo root, build the guide with MkDocs and preview the site:
 
 ```sh
-uvx --from mkdocs==1.6.1 mkdocs build --strict -f tools/bridge-docs/mkdocs.yml
+uv run --no-project --python 3.11 --with mkdocs==1.6.1 --with mkdocs-material==9.8.2 mkdocs build --strict -f tools/bridge-docs/mkdocs.yml
 python3 -m http.server 8000 --directory tools/bridge-docs/site
 ```
 
