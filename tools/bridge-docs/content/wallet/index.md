@@ -7,7 +7,7 @@ Set up a software wallet to receive shielded ZEC on Zcash and 0zkUSDC in Railgun
 1. Open the releases page and choose your platform. For a direct download, match the filename and architecture to your device. [Wallet releases](https://veylor.cash/releases/)
 2. Check the downloaded file before opening it. Each release lists its SHA-256 checksum and any available build verification commands. [Verify a download](../security/release-verification.md)
 3. Create a wallet and back up its recovery phrase offline. To restore, use your original phrase and any BIP-39 passphrase you set. [Keys, recovery and sync](../concepts/recovery.md)
-4. Let the wallet sync before checking your balance.
+4. Let the Zcash wallet sync, then open your 0zkUSDC balance to follow its Railgun sync. [How to read sync progress](../concepts/wallet-sync.md)
 
 ## Your keys and balances
 

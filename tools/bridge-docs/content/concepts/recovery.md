@@ -8,13 +8,11 @@ Veylor uses **BIP-85** to derive a separate 24-word Railgun phrase from the Zcas
 
 ## Why a restored balance takes time to appear
 
-Each wallet scans its chain for payments it can decrypt. Your device uses its viewing key to find your notes in that history. A completed scan tells you what you received. Newly shielded USDC becomes spendable after Railgun screening. [Railgun screening](screening.md)
+Restoring an account recreates its keys. The Zcash wallet and the Railgun wallet each use those keys to find payments in their own chain’s history. Open the 0zkUSDC balance and keep Veylor unlocked while it catches up. Funds under **Arriving** have already been found and are awaiting screening. [How wallet syncing works](wallet-sync.md) · [Railgun screening](screening.md)
 
 ## Where Railgun history comes from
 
-On Ethereum mainnet, **Sync history from Anon’s archive** is on by default where the setting is available. For a large catch-up, Veylor reads older notes from Anon’s digest archive. It uses Railgun’s public **rail-squid** indexer for recent history, spends and withdrawals. If the archive is unavailable or fails a check, Veylor continues from the last verified block using rail-squid. On Sepolia, Veylor uses its testnet indexer. [Anon’s digest sync](https://docs.anon.inc/advanced/digest-sync) · [Veylor’s archive and fallback logic](https://github.com/ChinmayGopal931/vizor-fork/blob/d2a6430e9cfac488dc685c4b13cd62a591908ad9/android/railgun-web/src/archive-sync.js)
-
-Your Ethereum RPC supplies current chain data. You can choose it independently of the history indexer. [Choose your network endpoints](../wallet/endpoints.md)
+On Ethereum mainnet, Veylor can read older pool records in bulk from Anon’s digest archive. Railgun’s indexer supplies spend and withdrawal records, and your Ethereum RPC supplies current chain data. [Digest sync, verification and fallback](digest-sync.md) · [Choose your network endpoints](../wallet/endpoints.md)
 
 ## If you have a swap in progress
 

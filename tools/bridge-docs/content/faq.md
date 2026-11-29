@@ -10,6 +10,10 @@ Veylor’s **Bridge** is specifically for shielded ZEC and 0zkUSDC. It spends an
 
 For payment from an exchange or Ethereum wallet, open **Receive → USDC** and share the displayed Ethereum deposit address. For payment from another Railgun wallet, open **Receive → 0zkUSDC** and share the `0zk` address. Tell the sender which network you expect. [Receiving addresses](wallet/transfers.md#choose-a-receiving-address)
 
+## Why can I see my USDC before I can spend it?
+
+Veylor has found your note. **Arriving** means a new shield is awaiting Railgun screening. **Processing** can mean the sending wallet is preparing a proof or the screening node is validating it. You can spend the amount marked **Available**. [Read the balance rows](concepts/screening.md#when-can-i-spend-my-funds) · [Read the sync progress](concepts/wallet-sync.md#what-the-railgun-sync-line-means)
+
 ## Why is a fee due before I send the swap deposit?
 
 Opening and later cancelling an unused Ethereum escrow costs the maker gas. A forward quote may include a small, nonrefundable opening fee to cover that cost and discourage abandoned requests. Your wallet checks the escrow before sending the much larger swap deposit. [Prices and fees](bridge/fees.md)

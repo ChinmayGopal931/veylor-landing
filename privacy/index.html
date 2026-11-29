@@ -49,7 +49,7 @@
   </svg>
 </a>
 <h1>Veylor Privacy Policy</h1>
-<p class="updated">Last updated: October 18, 2026</p>
+<p class="updated">Last updated: November 29, 2026</p>
 
 <p>Veylor is a self-custody Zcash wallet for iPhone and Android, published by Zapp LLC ("Zapp", "we", "us"). Veylor has no account system and never holds your funds: your recovery phrase, keys and wallet data stay on your device. This policy explains what the app keeps on your device, which network services it talks to, and the little information we receive.</p>
 
@@ -60,7 +60,7 @@
 <ul>
   <li>There is no Veylor account. We never receive your recovery phrase, keys, passcode, balances, addresses or transaction history.</li>
   <li>The app contains no analytics, advertising or crash-reporting software.</li>
-  <li>To work, the app connects to the network services listed in section 5. Like any server, they can see your IP address (unless Tor is on), when you connect, and what each request contains.</li>
+  <li>The network services in section 5 see when you connect and what each request contains. A direct connection exposes your IP address. A connection routed through Tor exposes a Tor exit address.</li>
 </ul>
 
 <h2>3. Information we do not collect</h2>
@@ -77,20 +77,22 @@
 <p>We cannot recover your wallet, recovery phrase, passcode or funds if you lose them. Back up your recovery phrase.</p>
 
 <h2>5. Network services the app uses</h2>
-<p>These services are run by third parties under their own policies. Each one receives your IP address unless Tor is on, the time of each request, and the content needed to answer it.</p>
+<p>Each service receives the IP address of the connection, the time of the request and the information needed to answer it. Third-party services have their own privacy policies.</p>
 <ul>
   <li><strong>Zcash lightwalletd servers</strong> (a preset community server, or one you choose): to sync your wallet, read the blockchain and broadcast the transactions you send. Shielded transaction details stay encrypted, but transparent addresses and transactions are public on the Zcash blockchain.</li>
-  <li><strong>Private queries</strong> (optional): private information retrieval servers at <code>valargroup.dev</code>, used to check transaction status and transparent activity without revealing which records you look up.</li>
+  <li><strong>Private queries</strong> are optional. The selected Zcash private information retrieval server answers supported lookups without receiving the raw transaction ID or transparent address. It can see the range of records queried and the timing. <a href="https://docs.veylor.cash/concepts/private-queries/">Private queries on Zcash</a></li>
   <li><strong>Prices:</strong> CoinGecko, for the ZEC price on Home. If you turn on "Use market prices" for the portfolio chart, a public price server (<code>zapp-pricing-engine.majorworker.workers.dev</code>) for daily ZEC/USD history. Chart requests carry only the coin, the currency and a date range, nothing about your wallet.</li>
   <li><strong>Swaps:</strong> NEAR Intents (<code>1click.chaindefuser.com</code>) for the quotes and swaps you request, which includes the assets, amounts and addresses of each swap. The app also reads a public on/off switch for swaps from <code>functions.vizor.cash</code>.</li>
-  <li><strong>Swaps with USDC on Ethereum:</strong> the zecSwap service (<code>zecswap-mainnet.pepeman931.workers.dev</code>) that quotes, settles and relays the swaps you start; an Ethereum RPC provider (<code>ethereum-rpc.publicnode.com</code> by default, or the provider you set in Settings), which sees the app's Ethereum requests; Railgun's private proof-of-innocence node (<code>ppoi.fdi.network</code>) and event indexer (<code>rail-squid.squids.live</code>); and IPFS gateways (<code>ipfs-lb.com</code>) with a mirror (<code>railgun-artifacts.pepeman931.workers.dev</code>) for Railgun's proving files. Ethereum transactions are public on Ethereum, while Railgun keeps balances and transfers inside it shielded.</li>
+  <li><strong>USDC swaps on Ethereum.</strong> The zecSwap service (<code>zecswap-mainnet.pepeman931.workers.dev</code>) receives the requests to quote, settle and relay your swaps. The built-in Ethereum RPC provider or the provider you choose in Settings sees the app’s chain reads.</li>
+  <li><strong>Railgun history.</strong> Anon’s archive (<code>digest.anon.inc</code>) serves public files for large mainnet syncs when the archive setting is enabled. Railgun’s indexer (<code>rail-squid.squids.live</code>) receives requests for public pool records. Your wallet identifies its notes on your device. <a href="https://docs.veylor.cash/concepts/digest-sync/">Digest sync and Railgun history</a></li>
+  <li><strong>Railgun screening.</strong> Veylor sends blinded note identifiers and proofs to <code>ppoi.fdi.network</code>. The node can associate identifiers queried together. The wallet downloads proving files from <code>ipfs-lb.com</code> or the mirror at <code>railgun-artifacts.pepeman931.workers.dev</code>. <a href="https://docs.veylor.cash/concepts/proof-service/">Where screening requests go</a></li>
   <li><strong>Coinholder voting</strong> (optional): the voting servers at <code>valargroup.dev</code> and <code>valargroup.org</code>, when you take part in a poll.</li>
   <li><strong>Updates on the Mac:</strong> the Mac app checks GitHub (<code>github.com</code>), where Veylor's Mac releases are published, for new versions, and downloads updates from there. Like any download, GitHub sees the request's IP address.</li>
   <li><strong>Websites you open</strong> from the app, such as block explorers or payment links, under those sites' own policies.</li>
 </ul>
 
 <h2>6. Tor</h2>
-<p>If you turn Tor on, the app sends its traffic, including the Railgun engine's, through the Tor network, so the services above see a Tor address instead of yours. On iPhone, background checks that wait for a migration step's confirmations connect directly, even with Tor on; the app's network settings say so.</p>
+<p>With Tor on, Veylor routes Railgun connections, including archive and screening requests, through Tor. During a large Zcash sync with Private queries also on, Veylor can download public compact blocks directly. The Zcash server then sees your IP address and the block ranges you request. On iPhone, migration confirmation checks that run in the background also connect directly. With Private queries on, those migration checks wait until Veylor is open.</p>
 
 <h2>7. Device permissions</h2>
 <ul>

@@ -10,7 +10,12 @@ nav:
   - Core concepts:
       - Shielded ZEC and 0zkUSDC: concepts/index.md
       - How shielded payments work: concepts/privacy.md
-      - Railgun screening: concepts/screening.md
+      - How transactions can be linked: concepts/linking.md
+      - How wallet syncing works: concepts/wallet-sync.md
+      - Private queries on Zcash (PIR): concepts/private-queries.md
+      - Digest sync and Railgun history: concepts/digest-sync.md
+      - Railgun screening and spendability: concepts/screening.md
+      - Where screening requests go: concepts/proof-service.md
       - Keys, recovery and sync: concepts/recovery.md
   - Wallet:
       - Shield and send ZEC: wallet/zcash.md

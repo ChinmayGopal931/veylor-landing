@@ -4,13 +4,13 @@ Zcash and Railgun record shielded payments as encrypted records called *notes*. 
 
 ## What shows up on Ethereum?
 
-| Action in Veylor | What a public observer can see |
-| --- | --- |
-| Receive USDC from an exchange | The transfer to your `0x` deposit address and the subsequent movement into Railgun are public, including their amounts. |
-| Send 0zkUSDC to another `0zk` address | Ethereum records a Railgun transaction. The sender’s and recipient’s private addresses and the payment amount stay hidden. |
-| Withdraw USDC | The receiving `0x` address and amount are public. |
+| Action in Veylor | Visible on Ethereum | Kept private from a chain observer |
+| --- | --- | --- |
+| Receive USDC from an exchange | The token transfer to your `0x` deposit address, the amount, and the movement through the vault into Railgun. | The receiving `0zk` address and its balance. |
+| Send 0zkUSDC to another `0zk` address | A Railgun transaction, its timing and the relayer account that submitted it. | The private sender, recipient, token and payment amount inside the pool. |
+| Withdraw USDC | The recipient’s `0x` address, the token, amount, timing and submitting account. | Which private notes funded the withdrawal and their owner’s remaining balance. |
 
-A distinctive amount withdrawn shortly after a similar deposit can suggest a link between the two. A bridge swap also leaves a public Ethereum escrow record, even when the final payout is shielded. [Bridge privacy](../bridge/privacy.md)
+A distinctive amount withdrawn shortly after a similar deposit can suggest a link between the two. A bridge swap also leaves a public Ethereum escrow record, even when the final payout is shielded. [How transactions can be linked](linking.md) · [Bridge privacy](../bridge/privacy.md)
 
 ## Who pays for a private transfer?
 
