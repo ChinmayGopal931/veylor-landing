@@ -60,14 +60,16 @@ jq '{fee, feeExpiresAt}' <<< "$terms"
 
 ## Fund a test wallet
 
-To go beyond a quote, install Git, rustup and a native C/C++ build toolchain on Linux or macOS. Build the public CLI from the revision used by this guide. `init` creates the wallet and prints its Zcash testnet address. Run it once per wallet.
+To go beyond a quote, install Git, rustup and a native C/C++ build toolchain on Linux or macOS. The commands below select the pinned native Rust toolchain so rustup can skip the repository’s Android targets. `init` creates a wallet and prints its Zcash testnet receiving address. Run it once per wallet.
 
 ```bash
 git clone https://github.com/ChinmayGopal931/zecSwap.git
 cd zecSwap
 git checkout --detach 2470b7cf535185e837bfe5af5e641ea2c964a23f
-cargo build --locked -p zecswap-cli
-cli="$PWD/target/debug/zecswap-cli"
+rustup toolchain install 1.92.0 --profile minimal --no-self-update
+cargo +1.92.0 build --locked -p zecswap-cli
+target_dir=$(cargo +1.92.0 metadata --no-deps --format-version 1 | jq -r .target_directory)
+cli="$target_dir/debug/zecswap-cli"
 umask 077
 export ZECSWAP_CLI_DIR="$HOME/.veylor/bridge-testnet"
 "$cli" --network testnet init
@@ -97,3 +99,7 @@ jq -e --argjson amount "$(jq -r .amount <<< "$quote")" '
 After the maker opens escrow, the CLI reads the locked tokens and payout terms from Sepolia. Only then does it send the quoted TAZ deposit to the joint shielded address. Once the deposit is confirmed and the claim is allowed, the relayer submits the wallet’s authorization and shields the net tUSD payout. A successful payout prints `claimed; shielded … into …` with the amount sent for shielding and the destination. A cancellation or refund has its own output. A successful process exit alone does not identify which outcome occurred.
 
 Run one swap at a time per wallet directory. If interrupted, restore the same settings and rerun the swap command with the same directory to resume an **unfinished** swap. Running it again after completion starts another swap. Preserve the seed, wallet database, and swap state together.
+
+## Use the payout for a return swap
+
+If you plan to swap back, size the forward quote before you fund it. The spendable Railgun payout must cover the reverse escrow, the relayer’s `reverseFunding.fee` and Railgun’s unshield fee. The one-tUSD quote above illustrates pricing. Use live terms and the actual private balance to choose a return amount. The reference CLI has no reverse command. [Implement the return leg](api.md#spend-the-forward-payout)

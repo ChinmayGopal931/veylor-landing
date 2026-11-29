@@ -8,7 +8,7 @@ Your Zcash wallet can receive shielded or transparent ZEC. A payment between shi
 
 ## USDC and 0zkUSDC on Ethereum
 
-**0zkUSDC** is Veylor’s name for USDC held in Railgun’s shielded pool. Shielding changes who can see your balance. The underlying token is still USDC on Ethereum. [How Railgun shielding works](https://docs.railgun.org/wiki/learn/shielding-tokens)
+**0zkUSDC** is Veylor’s name for USDC held in Railgun’s shielded pool. Shielding changes who can see your balance. The underlying token is still USDC on Ethereum. [USDC contract and pool balance](../networks.md#tokens-and-railgun-pools) · [How Railgun shielding works](https://docs.railgun.org/wiki/learn/shielding-tokens)
 
 If an exchange is sending you USDC, share the Ethereum `0x` deposit address under **Receive → USDC**. If another Railgun user is paying you privately, share the `0zk` address under **Receive → 0zkUSDC**. [Receive, send and withdraw](../wallet/transfers.md)
 

@@ -32,3 +32,5 @@ Check that the answer identifies **TAZ**, **Sepolia tUSD** and the quote expiry.
 ## Move from a quote to an integration
 
 Decide whether the user wants a Railgun payout or tokens at a public Ethereum address before requesting an executable quote. Have the wallet verify the escrow itself, enforce the user’s fee and spend limits, and persist state before broadcasting each payment. A funded run requires authorization to spend test assets. Keep seed phrases and signing keys in the local wallet, outside prompts and API requests. [API reference](../api.md) · [Recovery after an interruption](../bridge/recovery.md)
+
+For a testnet round trip, use the shielded forward payout and fund the return from that same Railgun balance. Ask the agent to report the forward payout, the spendable tUSD and the confirmed return sweep into its own Zcash wallet. If it needs funding, have it give the network, asset, receiving address and amount. The forward CLI, reverse Rust client and Railgun proof example are linked in the integration guide. [Return swap integration](../api.md#spend-the-forward-payout)

@@ -36,6 +36,23 @@ For Sepolia tUSD to shielded TAZ, check `reverseEnabled` in maker info. A wallet
 
 The protocol guide explains when each side can claim or refund. Use the public wire types when constructing a request for a particular swap. [Reverse request types](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-api/src/reverse.rs) · [Reverse flow](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/docs/reverse-flow.md)
 
+### Spend the forward payout
+
+1. **Find the spendable tUSD.** Sync the wallet for the same `0zk` address the forward CLI printed. Check the spendable balance of the [Sepolia bridge token](networks.md#tokens-and-railgun-pools). The public CLI derives Railgun account zero from its CLI wallet seed. The repository includes a read-only balance example for that derivation. [Sepolia balance reader](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-railgun/engine/balance.cjs)
+2. **Build the funding proof locally.** Use `ReverseUser::quote`, `accept` and `watch_deposit` before funding. `funding_calls` supplies the token approval and signed escrow call. The wallet wraps them in a Railgun V2 Relay Adapt transaction, proves it, and submits the resulting calldata to the relayer. Budget the quoted escrow plus `reverseFunding.fee` and Railgun’s unshield fee. Veylor’s wallet source shows how to construct the fee and change outputs and generate this proof. [Working wallet implementation](https://github.com/ChinmayGopal931/vizor-fork/blob/d2a6430e9cfac488dc685c4b13cd62a591908ad9/android/railgun-web/src/reverse.js) · [Sponsored funding request](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/docs/reverse-flow.md#sponsored-initial-funding)
+3. **Confirm both transfers.** Save the prepared funding transaction before submission. On a timeout, reconcile the escrow and retry only the identical proof. Once the full quoted Zcash deposit is spendable, call `ReverseUser::ready`. After the maker claims on Ethereum, `receive_key` lets the wallet sweep the joint account to a fresh shielded address. Confirm the sweep and record the net TAZ received after its Zcash fee. [Settlement and recovery](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/docs/reverse-flow.md#waiting-cancellation-and-recovery)
+
+To inspect the first payout locally, run the balance reader from the quickstart’s bridge checkout with Node.js and npm. Use the same absolute `ZECSWAP_CLI_DIR` and Sepolia RPC as the forward swap. The script reads the seed file locally, opens a view-only wallet and prints balances by token and spendability.
+
+```bash
+(
+  cd crates/zecswap-railgun/engine
+  npm ci
+  RAILGUN_NETWORK=testnet ETH_SEPOLIA_RPC_URL="$EVM_RPC_URL" \
+    node balance.cjs "$ZECSWAP_CLI_DIR/seed"
+)
+```
+
 ## Build a wallet integration
 
 A quote-only tool needs the discovery, terms and quote endpoints above. For an agent that spends TAZ, run the CLI with a persistent wallet directory or integrate the Rust client into your wallet. The gateway handles quoting and relaying. Your wallet holds the keys, builds the proofs, broadcasts the Zcash payments and follows the swap on Sepolia.
