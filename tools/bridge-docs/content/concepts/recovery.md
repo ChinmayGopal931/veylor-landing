@@ -8,7 +8,7 @@ Veylor uses **BIP-85** to derive a separate 24-word Railgun phrase from the Zcas
 
 ## Why a restored balance takes time to appear
 
-Each wallet scans its chain for payments it can decrypt. On the Railgun side, Veylor reads the pool’s history and uses your viewing key on your device to find your notes. Let the first sync finish before relying on the displayed balance. Newly shielded USDC also goes through Railgun’s screening before it becomes spendable. [How Railgun builds a private balance](https://docs.railgun.org/developer-guide/wallet/private-balances)
+Each wallet scans its chain for payments it can decrypt. On Ethereum mainnet, Veylor can catch up using Anon’s archive of Railgun pool events. Your device uses its viewing key to find your notes in that history. A completed scan tells you what you received. Newly shielded USDC becomes spendable after Railgun screening. [Anon’s digest sync](https://docs.anon.inc/advanced/digest-sync) · [Railgun screening](screening.md)
 
 ## If you have a swap in progress
 

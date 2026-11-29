@@ -14,7 +14,7 @@ For a public USDC deposit, select **Ethereum** on the sending wallet or exchange
 
 ## Pay another Railgun wallet
 
-Choose **Send** from your 0zkUSDC balance, enter the recipient’s `0zk` address, then review the amount and fee. The payment stays inside Railgun. A newly shielded deposit may need time to clear Railgun’s checks before it can be spent.
+Choose **Send** from your 0zkUSDC balance, enter the recipient’s `0zk` address, then review the amount and fee. The payment stays inside Railgun. If you just shielded a USDC deposit, wait for it to appear under **Available**. [Railgun screening times](../concepts/screening.md#when-can-i-spend-my-funds)
 
 <a id="withdraw-regular-usdc"></a>
 

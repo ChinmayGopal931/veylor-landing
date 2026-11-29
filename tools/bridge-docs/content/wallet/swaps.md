@@ -7,7 +7,7 @@ From Home, open your 0zkUSDC balance and choose **Bridge**. Select the direction
 1. Select **ZEC to 0zkUSDC**. If the quote includes an opening fee, that separate ZEC payment is nonrefundable.
 2. Authorize the swap. The maker locks the tokens on Ethereum. Your wallet checks the confirmed escrow before sending your shielded ZEC deposit.
 3. Keep Veylor open and unlocked until it tells you that you can leave. The default setting, **Let the relayer claim for me**, hands the relayer your claim once the wallet confirms the swap is ready. If you turn it off before starting the swap, keep Veylor open and unlocked for the claim. [How the bridge protects the deposit](../protocol.md)
-4. After the claim settles, the payout arrives as 0zkUSDC, less the authorized relayer fee and applicable shielding fee. To send USDC to a public Ethereum address, choose **Withdraw**. [Withdraw USDC](transfers.md#withdraw-usdc)
+4. After the claim settles, the payout arrives as 0zkUSDC, less the relayer and shielding fees. When the balance moves from **Arriving** to **Available**, you can send it, withdraw it or swap it back to ZEC. [Railgun screening times](../concepts/screening.md#when-can-i-spend-my-funds) · [Withdraw USDC](transfers.md#withdraw-usdc)
 
 ## From 0zkUSDC to ZEC
 

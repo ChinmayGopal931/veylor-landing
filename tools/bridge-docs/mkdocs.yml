@@ -10,6 +10,7 @@ nav:
   - Core concepts:
       - Shielded ZEC and 0zkUSDC: concepts/index.md
       - How shielded payments work: concepts/privacy.md
+      - Railgun screening: concepts/screening.md
       - Keys, recovery and sync: concepts/recovery.md
   - Wallet:
       - Shield and send ZEC: wallet/zcash.md
