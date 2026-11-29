@@ -2,7 +2,7 @@
 
 The public testnet gateway is `https://api-testnet.veylor.cash`. It serves the maker and relayer routes below. An HTTP quote is enough to preview a price. A wallet is needed to authorize a swap, verify escrow on Ethereum, create a shielded Zcash payment and recover it if the swap refunds.
 
-The public mainnet API is coming soon. For a first request and sample fee calculation, follow the [testnet quickstart](quickstart.md).
+The public mainnet API is coming soon. Look up the request fields, response types and errors for each endpoint, or start with a testnet quote. [Endpoints and JSON types](api-types.md) · [Download OpenAPI](https://docs.veylor.cash/openapi.yaml) · [Testnet quickstart](quickstart.md)
 
 ## Forward API reference
 
@@ -34,7 +34,7 @@ For Sepolia tUSD to shielded TAZ, check `reverseEnabled` in maker info. A wallet
 | `POST /relayer/v1/reverse/ready` | Submit the wallet’s second authorization after it has verified that deposit. Follow the maker’s claim, then sweep the ZEC home. |
 | `POST /relayer/v1/reverse/refund` and `POST /relayer/v1/reverse/refund-payout` | Recover eligible escrow and return tokens to the committed Railgun refund note. Use the client to check the contract state and deadlines first. |
 
-The protocol guide explains when each side can claim or refund. Use the public wire types when constructing a request for a particular swap. [Reverse request types](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-api/src/reverse.rs) · [Reverse flow](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/docs/reverse-flow.md)
+To refund a funded return swap, use the original wallet and check the current escrow stage. The client checks the deadline and pending authorizations, then submits the refund or retries an outstanding payout. [Refund eligibility and CLI commands](bridge/recovery.md#refund-a-testnet-return-swap) · [Refund request fields](api-types.md#reverserefund)
 
 ### Spend the forward payout
 

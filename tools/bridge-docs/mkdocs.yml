@@ -30,6 +30,7 @@ nav:
   - Bridge API:
       - Testnet quickstart: quickstart.md
       - API reference: api.md
+      - Endpoints and JSON types: api-types.md
   - AI resources:
       - Using Veylor with agents: ai/index.md
   - Contact: contact.md
@@ -81,4 +82,5 @@ extra_css:
 extra_javascript:
   - assets/docs.js
 hooks:
+  - api_reference.py
   - agent_guide.py

@@ -6,7 +6,7 @@ Give an agent Veylor’s documentation before asking it to build a wallet integr
 
 [Open llm.txt](https://docs.veylor.cash/llm.txt)
 
-The single Markdown file contains the wallet guides, supported payout routes, swap protocol, fees, refund rules, testnet quickstart and API reference. It is generated with the website. Give a web-enabled agent the URL, or save the file and attach it as context in your coding assistant.
+The file includes the wallet guides, swap protocol, fees, refund rules, testnet quickstart and API reference. Give a web-enabled agent the URL, or save the file and attach it to your coding assistant. For client generation or JSON validation, use the same OpenAPI document that defines the reference tables. [OpenAPI 3.1 file](https://docs.veylor.cash/openapi.yaml) · [Endpoints and JSON types](../api-types.md)
 
 ```bash
 curl -fsSL https://docs.veylor.cash/llm.txt -o veylor-docs.md
@@ -34,3 +34,10 @@ Check that the answer identifies **TAZ**, **Sepolia tUSD** and the quote expiry.
 Decide whether the user wants a Railgun payout or tokens at a public Ethereum address before requesting an executable quote. Have the wallet verify the escrow itself, enforce the user’s fee and spend limits, and persist state before broadcasting each payment. A funded run requires authorization to spend test assets. Keep seed phrases and signing keys in the local wallet, outside prompts and API requests. [API reference](../api.md) · [Recovery after an interruption](../bridge/recovery.md)
 
 For a testnet round trip, use the shielded forward payout and fund the return from that same Railgun balance. Ask the agent to report the forward payout, the spendable tUSD and the confirmed return sweep into its own Zcash wallet. If it needs funding, have it give the network, asset, receiving address and amount. The runnable example includes the forward command, reverse client and Railgun prover. [Testnet round-trip CLI](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip) · [Return swap integration](../api.md#spend-the-forward-payout)
+
+## Check an interrupted swap
+
+Give the agent the direction and the existing local wallet directory. Ask it to identify the escrow stage, who can act next and how it will confirm that the funds reached the wallet. [Deadlines and refunds](../bridge/recovery.md)
+
+- **TAZ sent.** Only the maker can refund the forward escrow. The original forward command resumes a saved, unfinished swap and sweeps the deposit after a refund. Check the saved run before restarting it. `zecswap-cli --network testnet status` shows the Zcash balance.
+- **Railgun tUSD sent.** Use `"$REVERSE_BIN" status` to inspect the return escrow. If a refund is authorized and eligible, use the companion’s `refund` command with the agreed fee cap. Verify the separate Railgun payout and its spendability. For a claimed escrow, resume `settle` and report the mined TAZ sweep. [Return-swap recovery commands](../bridge/recovery.md#refund-a-testnet-return-swap)
