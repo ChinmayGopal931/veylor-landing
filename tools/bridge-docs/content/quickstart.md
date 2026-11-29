@@ -60,7 +60,7 @@ jq '{fee, feeExpiresAt}' <<< "$terms"
 
 ## Fund a test wallet
 
-To go beyond a quote, install Git, rustup and a native C/C++ build toolchain on Linux or macOS. The commands below select the pinned native Rust toolchain so rustup can skip the repository’s Android targets. `init` creates a wallet and prints its Zcash testnet receiving address. Run it once per wallet.
+To go beyond a quote, install Git, rustup and a native C/C++ build toolchain on Linux or macOS. On Debian, the native build used `make`, `g++`, `pkg-config` and `libssl-dev`. The commands below select the pinned Rust toolchain so rustup can skip the repository’s Android targets. `init` creates a wallet and prints its Zcash testnet receiving address. Run it once per wallet.
 
 ```bash
 git clone https://github.com/ChinmayGopal931/zecSwap.git
@@ -75,7 +75,7 @@ export ZECSWAP_CLI_DIR="$HOME/.veylor/bridge-testnet"
 "$cli" --network testnet init
 ```
 
-Send TAZ to the printed address from another test wallet or a testnet faucet. Wait for the spendable balance to cover the quoted deposit, the open fee, and Zcash transaction fees. [Valar testnet faucet](https://faucet.testnet.valargroup.dev/)
+Send TAZ to the printed `utest1…` address from a Zcash testnet wallet that supports Orchard. The public CLI creates an Orchard-only receiving address. If a faucet reports “the wallet cannot pay this address,” use an Orchard-capable sender. Wait for the **spendable** balance to cover the quoted deposit, the open fee and Zcash transaction fees.
 
 ```bash
 "$cli" --network testnet status
