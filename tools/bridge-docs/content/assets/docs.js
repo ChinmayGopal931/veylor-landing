@@ -18,35 +18,88 @@ if (document.querySelector('[data-home]') && location.hash) {
   }
 }
 
-const guide = document.querySelector('article a[href="https://docs.veylor.cash/llm.txt"]');
-if (guide && navigator.clipboard) {
+function copySelection(text, focusAfter) {
+  const field = document.createElement('textarea');
+  field.className = 'docs-copy-selection';
+  field.readOnly = true;
+  field.value = text;
+  document.body.append(field);
+  field.focus({ preventScroll: true });
+  field.select();
+  try {
+    return document.execCommand('copy');
+  } finally {
+    field.remove();
+    focusAfter.focus({ preventScroll: true });
+  }
+}
+
+function addCopyButton(link, label, keepLink = false) {
   const button = document.createElement('button');
-  button.className = 'copy-handbook';
+  const status = document.createElement('span');
   button.type = 'button';
-  button.textContent = 'Copy guide';
-  button.setAttribute('aria-live', 'polite');
+  button.className = 'docs-copy';
+  button.textContent = label;
+  status.className = 'docs-copy-status';
+  status.setAttribute('role', 'status');
+  link.after(button, status);
+  link.hidden = !keepLink;
   let reset;
   button.addEventListener('click', async () => {
+    if (button.hasAttribute('aria-busy')) return;
     clearTimeout(reset);
-    const response = fetch(guide.href).then(result => {
-      if (!result.ok) throw new Error('Guide unavailable');
-      return result.blob();
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = '';
+    const markdown = fetch(link.href).then(response => {
+      if (!response.ok) throw new Error('Markdown unavailable');
+      return response.text();
     });
     try {
-      if (typeof ClipboardItem === 'function') {
-        await navigator.clipboard.write([new ClipboardItem({
-          'text/plain': response.then(blob => new Blob([blob], { type: 'text/plain' }))
-        })]);
-      } else {
-        await navigator.clipboard.writeText(await (await response).text());
+      // Start the clipboard operation on the click, before fetching, for Safari.
+      try {
+        if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+          const plainText = markdown.then(text => new Blob([text], { type: 'text/plain' }));
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': plainText })]);
+        } else {
+          await navigator.clipboard.writeText(await markdown);
+        }
+      } catch {
+        if (!copySelection(await markdown, button)) throw new Error('Copy unavailable');
       }
       button.textContent = 'Copied';
+      status.textContent = label === 'Copy page' ? 'Page Markdown copied.' : 'Guide copied.';
+      reset = setTimeout(() => { button.textContent = label; }, 2400);
     } catch {
-      button.textContent = 'Open llm.txt to copy';
+      link.hidden = false;
+      button.hidden = true;
+      status.textContent = 'Open the Markdown link to copy the text.';
+      link.focus();
+    } finally {
+      button.removeAttribute('aria-busy');
     }
-    reset = setTimeout(() => { button.textContent = 'Copy guide'; }, 2500);
   });
-  guide.after(button);
+}
+
+const markdownLink = document.querySelector('[data-page-markdown]');
+if (markdownLink) addCopyButton(markdownLink, 'Copy page');
+
+const guide = document.querySelector('article a[href="https://docs.veylor.cash/llm.txt"]');
+if (guide) {
+  guide.href = document.querySelector('link[rel="alternate"][type="text/plain"]').href;
+  addCopyButton(guide, 'Copy guide', true);
+}
+
+for (const title of document.querySelectorAll('.md-sidebar--primary .md-nav__link > .md-ellipsis')) {
+  const endpoint = /^(GET|POST)\s+(.+)$/.exec(title.textContent.trim());
+  if (!endpoint) continue;
+  const badge = document.createElement('span');
+  badge.className = 'docs-method';
+  badge.dataset.method = endpoint[1];
+  badge.textContent = endpoint[1];
+  const name = document.createElement('span');
+  name.textContent = endpoint[2];
+  title.classList.add('docs-endpoint');
+  title.replaceChildren(badge, ' ', name);
 }
 
 const walkthrough = document.querySelector('article a[href="https://veylor.cash/how-it-works/#how"]');

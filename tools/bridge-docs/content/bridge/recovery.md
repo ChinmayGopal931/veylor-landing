@@ -13,13 +13,9 @@ Only the maker can cancel or refund the forward escrow. When it does, it reveals
 | From `t1` until the refund window ends | Only the maker can refund. This window lasts 24 hours on mainnet and one hour on Sepolia. |
 | After the refund window | If the maker never refunded, you can claim again. |
 
-**In the testnet CLI**, resume an interrupted forward swap with the same directory, network and original `swap` command. First check that a deposit was recorded and the saved run is unfinished. After a run has finished, `swap` starts another one. [Forward swap command](../quickstart.md#run-a-shielded-swap)
+**In the testnet CLI**, stop any other swap process using the wallet, then open `swap.json` in the original wallet directory in a local text editor. Leave its contents private and unedited. Resume a deposited swap only when `finished` is `false` and `deposit` contains the recorded transaction ID bytes. A completed run starts a new swap if you run `swap` again.
 
-```bash
-jq -e '.finished == false and .deposit != null' "$ZECSWAP_CLI_DIR/swap.json"
-```
-
-If this prints `true`, the original command follows the saved swap. After a maker refund it sweeps the TAZ back and waits for the sweep to be mined. Use `"$cli" --network testnet status` to sync and check the wallet’s TAZ balance. If the maker cancelled before you deposited, there is no deposit to sweep.
+To resume, use the original checkout, network settings, wallet directory and forward command. The CLI follows the existing escrow and sweeps the TAZ back after a maker refund. Use `./target/debug/zecswap-cli --network testnet status` to sync and check the wallet balance. [Testnet settings](../quickstart.md#connect-to-testnet) · [Forward swap command](../quickstart.md#run-a-shielded-swap)
 
 ## If you sent 0zkUSDC
 
@@ -36,21 +32,21 @@ If Railgun returns the payout to the swap’s vault, open **View refunds** and c
 
 ### Refund a testnet return swap
 
-Use the original round-trip checkout, environment and `ZECSWAP_CLI_DIR`. Stop any running `settle` process before requesting a refund. Inspect the saved swap and its Sepolia escrow first. [Round-trip CLI setup](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip)
+From the original checkout, restore the same testnet settings, wallet directory and Railgun scan settings. Stop any running `settle` process before requesting a refund. Check the on-chain stage and deadlines locally. Keep wallet state files and signed refund requests out of support messages. [Testnet settings](../quickstart.md#connect-to-testnet) · [Pinned return client setup](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip)
 
-```bash
-"$REVERSE_BIN" status
+```bash title="Check the reverse escrow"
+./target/debug/veylor-reverse status
 ```
 
-If the escrow is unreadable, check the saved funding transaction before retrying anything. For **Claimed**, use `"$REVERSE_BIN" settle` to finish the TAZ sweep. For an eligible refund, the command below caps the relayer fee at **0.1 tUSD** (100,000 base units).
+If the escrow is unreadable, check the saved funding transaction before retrying anything. For **Claimed**, use `./target/debug/veylor-reverse settle` to finish the TAZ sweep. For an eligible refund, the command below caps the relayer fee at **0.1 tUSD** (100,000 base units).
 
-```bash
-"$REVERSE_BIN" --max-refund-fee 100000 refund
+```bash title="Request a refund"
+./target/debug/veylor-reverse --max-refund-fee 100000 refund
 ```
 
 After the request, run `status` again. If the stage is **Refunded** but the payout is still pending, rerun the same `refund` command. It requests the outstanding payout and returns immediately if the contract already paid. Check the Railgun receipt and spendable balance separately.
 
-```bash
+```bash title="Check the Railgun balance"
 node examples/testnet-roundtrip/fund.cjs balance
 ```
 

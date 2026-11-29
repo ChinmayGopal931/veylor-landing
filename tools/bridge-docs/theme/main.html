@@ -2,8 +2,16 @@
 {% block extrahead %}
   {{ super() }}
   <link rel="alternate" type="text/plain" href="{{ 'llm.txt' | url }}" title="Veylor documentation for agents">
+  {% if page_markdown_uri %}
+    <link rel="alternate" type="text/markdown" href="{{ page_markdown_uri | url }}" title="This page as Markdown">
+  {% endif %}
 {% endblock %}
 {% block content %}
   {% if page and page.file.src_uri == "index.md" %}<div class="intro-page" data-home></div>{% endif %}
+  {% if page_markdown_uri %}
+    <div class="docs-page-tools">
+      <a class="docs-copy" href="{{ page_markdown_uri | url }}" data-page-markdown>View Markdown</a>
+    </div>
+  {% endif %}
   {{ super() }}
 {% endblock %}

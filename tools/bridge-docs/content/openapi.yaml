@@ -17,7 +17,8 @@ paths:
       tags:
       - Discovery
       operationId: checkMaker
-      summary: Check whether the maker watchtower recently completed a pass.
+      summary: Maker health
+      description: Check whether the maker watchtower recently completed a pass.
       responses:
         '204':
           description: Recent successful watchtower pass. Empty response body.
@@ -30,7 +31,8 @@ paths:
       tags:
       - Discovery
       operationId: getMakerInfo
-      summary: Identify the maker, networks, token, escrow and supported direction.
+      summary: Maker info
+      description: Identify the maker, networks, token, escrow and supported direction.
       responses:
         '200':
           description: Success.
@@ -38,6 +40,17 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MakerInfo'
+              example:
+                apiVersion: 1
+                maker: '0x2bac02b5032e9092493814c705f156b49e288922'
+                chainId: 11155111
+                contract: '0x62ce626c5a30528b8ee33145d491785082a6cf8a'
+                contractKind: windows
+                minWindow: 1800
+                lateWindow: 3600
+                token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
+                zcashNetwork: testnet
+                reverseEnabled: true
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -47,7 +60,8 @@ paths:
       tags:
       - Discovery
       operationId: getRelayerTerms
-      summary: Read current fees and enabled relayer services.
+      summary: Relayer terms
+      description: Read current fees and enabled relayer services.
       responses:
         '200':
           description: Success.
@@ -55,6 +69,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RelayerTerms'
+              example:
+                relayer: '0xd9633572041886fa7584a2e12f36c8c7f1126412'
+                chainId: 11155111
+                contract: '0x62ce626c5a30528b8ee33145d491785082a6cf8a'
+                contractKind: windows
+                minWindow: 1800
+                lateWindow: 3600
+                fee: '100000'
+                feeExpiresAt: 1795997487
+                reverseFunding:
+                  relayAdapt: '0x7e3d929ebd5bdc84d02bd3205c777578f33a214d'
+                  token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
+                  maker: '0x2bac02b5032e9092493814c705f156b49e288922'
+                  maxGasLimit: 4000000
+                  maxGasPriceWei: '20000000000'
+                  maxCalldataBytes: 65536
+                  fee: '250000'
+                railgunSends:
+                  railgunAddress: 0zk1qy25r4x4qjhtlfe0k9z22jy9psfm83j4k4fgvqs3pmv4he4ytefm8rv7j6fe3z53lltumh8amd66g2axaej92dmjk6mvnuveqtmmwccdm593pft827p4xpwljug
+                  railgunProxy: '0xecfcf3b4ec647c4ca6d49108b311b7a7c9543fea'
+                  token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
+                  fee: '500000'
+                  feePerUnitGas: '1791697989'
+                  feeExpiresAt: 1795994487
+                  maxGasLimit: 3000000
+                  maxGasPriceWei: '20000000000'
+                  maxCalldataBytes: 65536
+                deposits:
+                  contract: '0x58324e9a866c9690aca08169d3c67630e84c9019'
+                  relayer: '0xedc4c88a3f6ae8130a2c18babbabd8100cc1a446'
+                  token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
+                  fee: '100000'
+                  feeBps: 10
+                  feeExpiresAt: 1795994487
+                  minValue: '2000000'
+                  maxValidity: 86400
+                  maxGasPriceWei: '50000000000'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -64,7 +115,9 @@ paths:
       tags:
       - Forward swaps
       operationId: quoteForward
-      summary: Quote a Zcash deposit and gross token payout for the requested units.
+      summary: Request a forward quote
+      description: Preview the Zcash deposit and gross token payout. The sample response is an expired testnet
+        quote. Use the opening fee and address from your wallet’s own fresh quote when you fund a swap.
       requestBody:
         required: true
         content:
@@ -81,6 +134,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForwardQuote'
+              example:
+                quoteId: '0xc23b099dfc1dcd33cdce8ba6ae5ef95cc0f93cdb2f2978b2d331e1d524a5c2c6'
+                maker: '0x2bac02b5032e9092493814c705f156b49e288922'
+                makerShare: '0x3c1fa8f04403fe16f3e8d3e5ed1416ef0b47df48e080d9987c43dab2075e47d9228603d1c4f138675b95e30610f7529453116e134664786a9fbdb3556dbbbe38'
+                makerProof: '0x1f596afec98fe35ed210223ac18953f6a40db59e51eec70ddd8c0163307bf7bb2603b327b228d425246c6347f78f75b8ca3b3e18991305fae8221504d6c4241e'
+                chainId: 11155111
+                contract: '0x62ce626c5a30528b8ee33145d491785082a6cf8a'
+                token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
+                amount: '1000000'
+                depositZat: 158186
+                expiresAt: 1795993989
+                networkCost: '129867'
+                openFee:
+                  zat: 20000
+                  address: utest1aqmefv584p6y0t96lurfhaepmk44hfyq2m7xvx73s7nqtns9f5f2k795zk5x2te5ntxg3myw5cs9x4uxd5rd4g808kx44dkgsqttfqhu
         '400':
           $ref: '#/components/responses/BadRequest'
         '413':
@@ -98,7 +166,8 @@ paths:
       tags:
       - Forward swaps
       operationId: acceptForward
-      summary: Accept the saved quote with the wallet’s proven share and joint viewing keys.
+      summary: Accept a forward quote
+      description: Accept the saved quote with the wallet’s proven share and joint viewing keys.
       parameters:
       - $ref: '#/components/parameters/QuoteId'
       requestBody:
@@ -114,6 +183,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForwardAccepted'
+              example:
+                swapId: '0x0000000000000000000000000000000000000000000000000000000000000001'
+                t0: 1900000000
+                t1: 1900003600
+                ticket: example-swap-ticket
+                lateWindow: 3600
         '400':
           $ref: '#/components/responses/BadRequest'
         '402':
@@ -135,7 +210,8 @@ paths:
       tags:
       - Forward swaps
       operationId: claimForward
-      summary: Submit the client’s authorized claim and shielded payout when claimable.
+      summary: Submit a claim
+      description: Submit the client’s authorized claim and shielded payout when claimable.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -168,7 +244,8 @@ paths:
       tags:
       - Forward swaps
       operationId: holdForwardClaim
-      summary: Delegate a claim to the relayer. A held claim remains pending until its window opens.
+      summary: Delegate a claim
+      description: Delegate a claim to the relayer. A held claim remains pending until its window opens.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -186,6 +263,15 @@ paths:
                 oneOf:
                 - $ref: '#/components/schemas/RelayerHeld'
                 - $ref: '#/components/schemas/RelayerSent'
+              examples:
+                held:
+                  summary: Claim queued
+                  value:
+                    held: true
+                alreadyPaid:
+                  summary: Claim and payout already recorded
+                  value:
+                    transactions: []
         '400':
           $ref: '#/components/responses/BadRequest'
         '413':
@@ -203,7 +289,8 @@ paths:
       tags:
       - Forward swaps
       operationId: payForward
-      summary: Deliver a claimed swap’s payout to its committed Railgun note.
+      summary: Submit a payout
+      description: Deliver a claimed swap’s payout to its committed Railgun note.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -236,7 +323,8 @@ paths:
       tags:
       - Forward swaps
       operationId: rescueForward
-      summary: Shield tokens returned to the forward swap’s vault after a refused note.
+      summary: Recover a forward payout
+      description: Shield tokens returned to the forward swap’s vault after a refused note.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -269,13 +357,19 @@ paths:
       tags:
       - Reverse swaps
       operationId: quoteReverse
-      summary: Quote a token escrow and shielded Zcash payment for the requested units.
+      summary: Request a reverse quote
+      description: Preview the token escrow and shielded Zcash payment. The request uses placeholders for the
+        authorization address and refund note. Have the wallet generate both for a swap you intend to fund.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ReverseQuoteRequest'
+            example:
+              units: 1000000
+              user: '0x0000000000000000000000000000000000000001'
+              refundNote: '0x0000000000000000000000000000000000000000000000000000000000000001'
       responses:
         '200':
           description: Success.
@@ -283,6 +377,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReverseQuote'
+              example:
+                terms:
+                  quoteId: '0xc24630c37a4a57a5f7cf50d53bc90d4e6e934c8741922e771023230e9996bb2f'
+                  maker: '0x2bac02b5032e9092493814c705f156b49e288922'
+                  makerShare: '0x16eba3b9a2608ce0b260e93e17c83bb6e5b2278b2aba74760c20818c6d747fda1f6f847ee0bf1aff6a698c3522edac8aa019e7a1a31f3147ccea3b04da625172'
+                  makerProof: '0xf3ef0da5497c914a2de6b8754ae6a2fac67d6664bdf0fd7fe3962a1648dfb60b3a0f37f1d83b639e4d3722effc6a9dbee79821cae2de87051c902d8341d9023d'
+                  chainId: 11155111
+                  contract: '0x62ce626c5a30528b8ee33145d491785082a6cf8a'
+                  token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
+                  amount: '1000000'
+                  depositZat: 119116
+                  expiresAt: 1795994189
+                  networkCost: '129963'
+                user: '0x0000000000000000000000000000000000000001'
+                refundNote: '0x0000000000000000000000000000000000000000000000000000000000000001'
+                fundingDeadline: 1795994784
+                readyDeadline: 1796001084
+                refundAfter: 1796004684
         '400':
           $ref: '#/components/responses/BadRequest'
         '413':
@@ -300,7 +412,8 @@ paths:
       tags:
       - Reverse swaps
       operationId: acceptReverse
-      summary: Accept the saved reverse quote. The response supplies the escrow deadlines and swap ticket.
+      summary: Accept a reverse quote
+      description: Accept the saved reverse quote. The response supplies the escrow deadlines and swap ticket.
       parameters:
       - $ref: '#/components/parameters/QuoteId'
       requestBody:
@@ -316,6 +429,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForwardAccepted'
+              example:
+                swapId: '0x0000000000000000000000000000000000000000000000000000000000000001'
+                t0: 1900000000
+                t1: 1900003600
+                ticket: example-swap-ticket
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -335,7 +453,8 @@ paths:
       tags:
       - Reverse swaps
       operationId: getReverseStatus
-      summary: Read the maker’s progress for an accepted swap.
+      summary: Get swap status
+      description: Read the maker’s progress for an accepted swap.
       parameters:
       - $ref: '#/components/parameters/SwapId'
       responses:
@@ -345,10 +464,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReverseStatus'
+              example:
+                swapId: '0x0000000000000000000000000000000000000000000000000000000000000001'
+                phase: awaitingFunding
+                depositTxid: null
+                readyDeadline: 1900000000
+                refundAfter: 1900003600
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: The maker has no record of this swap ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: unknownSwap
+                error: swap is unknown
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -358,7 +490,8 @@ paths:
       tags:
       - Reverse swaps
       operationId: fundReverse
-      summary: Submit the wallet’s proved Relay Adapt funding transaction.
+      summary: Fund reverse escrow
+      description: Submit the wallet’s proved Relay Adapt funding transaction.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -391,7 +524,8 @@ paths:
       tags:
       - Reverse swaps
       operationId: readyReverse
-      summary: Submit Ready after the wallet verifies that the full Zcash deposit is spendable.
+      summary: Mark escrow ready
+      description: Submit Ready after the wallet verifies that the full Zcash deposit is spendable.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -424,7 +558,8 @@ paths:
       tags:
       - Reverse swaps
       operationId: refundReverse
-      summary: Refund eligible escrow and request the signed payout to the committed refund note.
+      summary: Request a reverse refund
+      description: Refund eligible escrow and request the signed payout to the committed refund note.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -457,7 +592,8 @@ paths:
       tags:
       - Reverse swaps
       operationId: payReverseRefund
-      summary: Retry shielding after refund settlement if the payout is still outstanding.
+      summary: Shield a refund
+      description: Retry shielding after refund settlement if the payout is still outstanding.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -490,7 +626,8 @@ paths:
       tags:
       - Reverse swaps
       operationId: rescueReverse
-      summary: Shield refunded tokens returned to the reverse swap’s vault after a refused note.
+      summary: Recover a reverse refund
+      description: Shield refunded tokens returned to the reverse swap’s vault after a refused note.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -523,7 +660,8 @@ paths:
       tags:
       - Deposits and transfers
       operationId: relayPrivateTransfer
-      summary: Submit a proved private send or withdrawal using the advertised fee terms.
+      summary: Relay a private transfer
+      description: Submit a proved private send or withdrawal using the advertised fee terms.
       requestBody:
         required: true
         content:
@@ -556,7 +694,8 @@ paths:
       tags:
       - Deposits and transfers
       operationId: shieldDeposit
-      summary: Shield an authorized token deposit from its Ethereum deposit address.
+      summary: Shield a deposit
+      description: Shield an authorized token deposit from its Ethereum deposit address.
       requestBody:
         required: true
         content:
@@ -589,7 +728,8 @@ paths:
       tags:
       - Deposits and transfers
       operationId: rescueDeposit
-      summary: Shield tokens returned to the deposit address’s vault.
+      summary: Recover a deposit
+      description: Shield tokens returned to the deposit address’s vault.
       requestBody:
         required: true
         content:
@@ -655,6 +795,9 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: feeRequired
+            error: the quote's open fee is not in a mined transaction yet; pay it, or accept again once it is
       headers:
         Retry-After:
           description: Seconds to wait before retrying, when supplied.
@@ -667,6 +810,9 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: unknownQuote
+            error: quote is unknown, expired or already accepted
     Conflict:
       description: A conflicting or already spent authorization may have transaction hashes to reconcile.
       content:
@@ -1567,6 +1713,9 @@ components:
           description: 65-byte Ethereum authorization signature in r, s, v order.
     RelayerSent:
       type: object
+      examples:
+      - transactions:
+        - '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
       description: Transaction submission result. Confirm settlement on chain.
       required:
       - transactions

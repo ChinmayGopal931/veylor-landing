@@ -1,105 +1,97 @@
 # Testnet quickstart
 
-Get a quote for selling testnet ZEC (TAZ) for test dollars (tUSD) on Ethereum Sepolia, then complete one shielded swap using the reference wallet. You can stop after the quote without creating a wallet or paying a fee. The example pays shielded tUSD to your Railgun balance. For a public tUSD payout, the API also supports an Ethereum account that pays its own Sepolia gas. [Payout routes](protocol.md#direct-usdc-payout)
-
-The public mainnet API is coming soon. All commands below use test assets.
-
-## Connect to testnet
-
-First identify both services. The maker offers the exchange and locks its tokens on Sepolia. The relayer submits the Ethereum claim and shielded payout your wallet authorizes.
-
-The public gateway is `https://api-testnet.veylor.cash`. Use `/maker` for quotes and `/relayer` for fees and settlement. Discovery and quotes are public. Keep the wallet seed and swap state on the machine running the CLI.
-
-For discovery and a quote, you only need Bash, curl and jq. Run these snippets in the same shell so later steps can use the values you set here.
-
-```bash
-set -euo pipefail
-export ZECSWAP_MAKER_URL=https://api-testnet.veylor.cash/maker
-export ZECSWAP_RELAYER_URL=https://api-testnet.veylor.cash/relayer
-export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-export ZECSWAP_CONTRACT=0x62ce626c5a30528b8ee33145d491785082a6cf8a
-export ZECSWAP_TOKEN=0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c
-
-info=$(curl -fsS "$ZECSWAP_MAKER_URL/v1/info")
-terms=$(curl -fsS "$ZECSWAP_RELAYER_URL/v1/terms")
-jq -e --arg c "$ZECSWAP_CONTRACT" --arg t "$ZECSWAP_TOKEN" '
-  .apiVersion == 1 and .zcashNetwork == "testnet" and
-  .chainId == 11155111 and .contract == $c and .token == $t
-' <<< "$info"
-jq -e --arg c "$ZECSWAP_CONTRACT" '
-  .chainId == 11155111 and .contract == $c
-' <<< "$terms"
-```
-
-Both checks must print `true` before you continue. They catch a service pointing at a different network or contract before your wallet creates a payment. The pinned addresses identify this testnet deployment. Stop on a mismatch and check for a deployment update. [Sepolia swap contract](https://sepolia.etherscan.io/address/0x62ce626c5a30528b8ee33145d491785082a6cf8a) · [Sepolia tUSD token](https://sepolia.etherscan.io/token/0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c)
+Get a quote for exchanging Zcash testnet ZEC (**TAZ**) for **tUSD** on Ethereum Sepolia. You only need `curl` to see the price. To make the swap and receive tUSD in Railgun, continue to the wallet setup.
 
 ## Preview a quote
 
-A quote tells you how much TAZ you would spend and how much tUSD is available before the relayer’s fee. Asking for one does not open an escrow. This example uses a nonzero placeholder payout address for a disposable quote. Leave that quote to expire. The CLI requests a fresh quote bound to its own payout when you run a swap.
+Request a price for 1,000,000 units. The placeholder Ethereum address is for this preview only. Leave this quote to expire. When you run a swap, the wallet requests its own quote with your payout details.
 
-```bash
-units=1000000
-quote=$(curl -fsS -H 'Content-Type: application/json' \
-  --data "{\"units\":$units,\"payout\":\"0x0000000000000000000000000000000000000001\"}" \
-  "$ZECSWAP_MAKER_URL/v1/quote")
-jq '{amount, depositZat, openFeeZat: (.openFee.zat // 0), expiresAt}' <<< "$quote"
-jq '{fee, feeExpiresAt}' <<< "$terms"
+```bash title="Request"
+curl -sS --fail-with-body https://api-testnet.veylor.cash/maker/v1/quote \
+  -H 'Content-Type: application/json' \
+  --data '{
+    "units": 1000000,
+    "payout": "0x0000000000000000000000000000000000000001"
+  }'
 ```
 
-| Field | How to read it |
-| --- | --- |
-| `units` | Number of maker denominations. Read the resulting token amount from the quote. |
-| `amount` | Gross tUSD payout as a decimal string in base units. 1,000,000 base units = 1 tUSD. |
-| `depositZat` | Shielded TAZ required for the swap. 100,000,000 zatoshis = 1 TAZ. |
-| `openFee.zat` | Optional, nonrefundable TAZ fee paid to the maker before opening. Budget it separately from the deposit and Zcash transaction fees. |
-| `networkCost` | Optional cost component already reflected in the quoted price. Use `depositZat` as quoted. |
-| `fee` | Relayer fee in token base units, deducted from the payout. It must be below the gross amount. |
-| `expiresAt`, `feeExpiresAt` | Unix times in seconds. Refresh the quote or terms after expiry. |
+Prices and expiry change with each quote. If the maker returns `503 unavailable`, it cannot fill that amount right now. Try again later.
 
-**Reading the numbers.** If `amount` is `"1000000"` and the relayer’s `fee` is `"100000"`, the amount sent to Railgun for shielding would be 900,000 base units, or **0.9 tUSD**. Railgun’s shield fee may reduce the final private balance. On Zcash, budget the quoted `depositZat`, any separate `openFee.zat`, and the wallet’s transaction fees. Your live quote supplies the actual amounts.
+```json title="Example response · selected fields"
+{
+  "amount": "1000000",
+  "depositZat": 158186,
+  "openFee": { "zat": 20000 },
+  "expiresAt": 1795993989
+}
+```
+
+In this example, the maker offers **1 tUSD** for a **0.00158186 TAZ** deposit. The separate opening fee is **0.0002 TAZ**, nonrefundable once paid. Budget for Zcash transaction fees as well. If the relayer charges 0.1 tUSD, 0.9 tUSD enters Railgun before its shield fee. The quote’s optional `networkCost` is already included in the price. [Quote fields](api/endpoints/quote-forward.md) · [Prices and fees](bridge/fees.md)
+
+## Connect to testnet
+
+Continue here to make a funded test swap. Open the maker info and relayer terms in your browser and compare their fields with this deployment. [Live maker info](https://api-testnet.veylor.cash/maker/v1/info) · [Live relayer terms](https://api-testnet.veylor.cash/relayer/v1/terms)
+
+| Check | Expected value |
+| --- | --- |
+| Maker’s `apiVersion` and `zcashNetwork` | `1` and `"testnet"` |
+| Both services’ `chainId` | `11155111` (Ethereum Sepolia) |
+| Both services’ `contract` | [`0x62ce626c5a30528b8ee33145d491785082a6cf8a`](https://sepolia.etherscan.io/address/0x62ce626c5a30528b8ee33145d491785082a6cf8a) |
+| Maker’s `token` | [`0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c`](https://sepolia.etherscan.io/token/0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c) (tUSD) |
+
+If a value differs, check the deployment before sending funds. [Networks and contracts](networks.md#bridge-contracts)
+
+??? example "Set up your terminal for a funded swap"
+
+    Copy these settings into the terminal you’ll use for the wallet. When resuming a swap, set `ZECSWAP_CLI_DIR` to the original wallet directory.
+
+    ```bash title="Testnet wallet settings"
+    export ZECSWAP_MAKER_URL=https://api-testnet.veylor.cash/maker
+    export ZECSWAP_RELAYER_URL=https://api-testnet.veylor.cash/relayer
+    export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+    export ZECSWAP_CONTRACT=0x62ce626c5a30528b8ee33145d491785082a6cf8a
+    export ZECSWAP_TOKEN=0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c
+    export ZECSWAP_CLI_DIR="$HOME/.veylor/bridge-testnet"
+    ```
 
 ## Fund a test wallet
 
-To go beyond a quote, install Git, rustup and a native C/C++ build toolchain on Linux or macOS. On Debian, the native build used `make`, `g++`, `pkg-config` and `libssl-dev`. The commands below select the pinned Rust toolchain so rustup can skip the repository’s Android targets. `init` creates a wallet and prints its Zcash testnet receiving address. Run it once per wallet.
+On Linux or macOS, install Git, rustup and a native C/C++ toolchain. Debian builds also use `make`, `g++`, `pkg-config` and `libssl-dev`. In the terminal with your testnet settings, build the pinned client and create a fresh test wallet. Run `init` once. Keep this directory for both directions and for recovery.
 
-```bash
+```bash title="Build and initialize a test wallet"
 git clone https://github.com/ChinmayGopal931/zecSwap.git
 cd zecSwap
-git checkout --detach 2470b7cf535185e837bfe5af5e641ea2c964a23f
+git checkout --detach 2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa
 rustup toolchain install 1.92.0 --profile minimal --no-self-update
-cargo +1.92.0 build --locked -p zecswap-cli
-target_dir=$(cargo +1.92.0 metadata --no-deps --format-version 1 | jq -r .target_directory)
-cli="$target_dir/debug/zecswap-cli"
+cargo +1.92.0 build --locked --target-dir target -p zecswap-cli
+
 umask 077
-export ZECSWAP_CLI_DIR="$HOME/.veylor/bridge-testnet"
-"$cli" --network testnet init
+./target/debug/zecswap-cli --network testnet init
 ```
 
-Send TAZ to the printed `utest1…` address from a Zcash testnet wallet that supports Orchard. The public CLI creates an Orchard-only receiving address. If a faucet reports “the wallet cannot pay this address,” use an Orchard-capable sender. Wait for the **spendable** balance to cover the quoted deposit, the open fee and Zcash transaction fees.
+Send TAZ to the printed `utest1…` receiving address from a wallet that supports Orchard. Check that the **spendable** balance covers the deposit, any opening fee and transaction fees.
 
-```bash
-"$cli" --network testnet status
+```bash title="Check the TAZ balance"
+./target/debug/zecswap-cli --network testnet status
 ```
+
+For a round trip, use `2000000` for `units` in both the preview request and the forward swap command. The 1 tUSD preview above leaves too little to fund a 1 tUSD return after fees. [Return swap](#use-the-payout-for-a-return-swap)
 
 ## Run a shielded swap
 
-Use the same wallet directory for the whole swap. The example caps the open fee at 20,000 zatoshis and the relayer fee at 100,000 token base units (0.1 tUSD). Check the fresh terms against your budget before starting. Starting this command authorizes the wallet to spend test funds. It takes a fresh quote and can pay the nonrefundable open fee immediately. The flags cap the two fees. For an integration with a hard maximum total TAZ spend or minimum net payout, check those limits on the actual quote before paying or accepting.
+Refresh the preview and relayer terms before spending. Check that `expiresAt` and `feeExpiresAt` are still in the future (Unix seconds). The example allows an opening fee up to **20,000 zatoshis** and a relayer fee up to **100,000 tUSD base units**. The relayer fee must also be below the quoted `amount`. [Live relayer terms](https://api-testnet.veylor.cash/relayer/v1/terms)
 
-```bash
-terms=$(curl -fsS "$ZECSWAP_RELAYER_URL/v1/terms")
-jq -e --argjson amount "$(jq -r .amount <<< "$quote")" '
-  (.fee | tonumber) as $fee |
-  $fee <= 100000 and $fee < $amount and .feeExpiresAt > now
-' <<< "$terms"
-"$cli" --network testnet swap --units "$units" \
-  --relayer "$ZECSWAP_RELAYER_URL" \
-  --max-open-fee 20000 --max-fee 100000
+This command authorizes spending. It takes a fresh quote and may pay the opening fee immediately. The flags cap those fees. If you need a hard limit on total TAZ spent or a minimum net payout, check the executable quote in your own integration before accepting. [Wallet integration](api.md)
+
+```bash title="Authorize a forward swap"
+./target/debug/zecswap-cli --network testnet swap --units 1000000 \
+  --relayer "$ZECSWAP_RELAYER_URL" --max-open-fee 20000 --max-fee 100000
 ```
 
-After the maker opens escrow, the CLI reads the locked tokens and payout terms from Sepolia. Only then does it send the quoted TAZ deposit to the joint shielded address. Once the deposit is confirmed and the claim is allowed, the relayer submits the wallet’s authorization and shields the net tUSD payout. A successful payout prints `claimed; shielded … into …` with the amount sent for shielding and the destination. A cancellation or refund has its own output. A successful process exit alone does not identify which outcome occurred.
-
-Run one swap at a time per wallet directory. If interrupted, restore the same settings and rerun the swap command with the same directory to resume an **unfinished** swap. Running it again after completion starts another swap. Preserve the seed, wallet database, and swap state together.
+The CLI verifies the confirmed escrow on Sepolia before sending the TAZ deposit. A successful claim prints `claimed; shielded … into …` with the amount and destination. If the swap stops, keep the wallet directory and check the saved run before restarting. Running `swap` after completion starts a new swap. [Recover an interrupted swap](bridge/recovery.md)
 
 ## Use the payout for a return swap
 
-If you plan to swap back, size the forward quote before you fund it. The spendable Railgun payout must cover the reverse escrow, the relayer’s `reverseFunding.fee` and Railgun’s unshield fee. The one-tUSD quote above illustrates pricing. Use live terms and the actual private balance to choose a return amount. Use the companion CLI for the return leg. [Run the complete testnet example](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip) · [Return API](api.md#spend-the-forward-payout)
+The round-trip example uses Node.js 22 and a companion CLI to spend the forward payout from the same Railgun wallet. Follow its setup before the forward swap so the scanner starts before the first payout. Check that spendable tUSD covers the return escrow, the quoted funding fee and Railgun’s unshield fee. [Build and run the pinned round-trip example](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip)
+
+After funding, use the companion’s `status` command to inspect the escrow. Run `settle` to authorize settlement once the full Zcash deposit is spendable. The `received; sweep … mined` message confirms the TAZ reached your wallet. [Return API](api.md#spend-the-forward-payout) · [Return-swap recovery](bridge/recovery.md#refund-a-testnet-return-swap)

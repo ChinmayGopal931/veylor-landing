@@ -6,9 +6,9 @@ Give an agent Veylor’s documentation before asking it to build a wallet integr
 
 [Open llm.txt](https://docs.veylor.cash/llm.txt)
 
-The file includes the wallet guides, swap protocol, fees, refund rules, testnet quickstart and API reference. Give a web-enabled agent the URL, or save the file and attach it to your coding assistant. For client generation or JSON validation, use the same OpenAPI document that defines the reference tables. [OpenAPI 3.1 file](https://docs.veylor.cash/openapi.yaml) · [Endpoints and JSON types](../api-types.md)
+The file includes the wallet guides, swap protocol, fees, refund rules, testnet quickstart and API reference. Give a web-enabled agent the URL, or save the file and attach it to your coding assistant. For client generation or JSON validation, use the OpenAPI document that defines each endpoint page. [OpenAPI 3.1 file](https://docs.veylor.cash/openapi.yaml) · [Endpoints and JSON types](../api-types.md)
 
-```bash
+```bash title="Save the guide"
 curl -fsSL https://docs.veylor.cash/llm.txt -o veylor-docs.md
 ```
 
@@ -16,7 +16,7 @@ curl -fsSL https://docs.veylor.cash/llm.txt -o veylor-docs.md
 
 This is a first task you can paste into an agent with HTTP access. It reads deployment data and requests a disposable quote. It requires no wallet or test funds.
 
-```text
+```text title="Example prompt"
 Read https://docs.veylor.cash/llm.txt. On Veylor testnet, preview one
 forward quote with units=1000000, as in the quickstart. I want to swap
 TAZ for shielded Sepolia tUSD.

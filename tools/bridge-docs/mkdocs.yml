@@ -27,15 +27,17 @@ nav:
       - Prices and fees: bridge/fees.md
       - Deadlines and refunds: bridge/recovery.md
       - Bridge source on GitHub: https://github.com/ChinmayGopal931/zecSwap
-  - Bridge API:
-      - Testnet quickstart: quickstart.md
-      - API reference: api.md
-      - Endpoints and JSON types: api-types.md
+  - Bridge API: []  # Filled from bridge_api_navigation and openapi.yaml on each build.
   - AI resources:
       - Using Veylor with agents: ai/index.md
   - Contact: contact.md
   - Support Veylor: support-veylor.md
 extra:
+  bridge_api_navigation:
+    - Testnet quickstart: quickstart.md
+    - API reference: api.md
+    - endpoints
+    - Endpoints and JSON types: api-types.md
   social:
     - icon: simple/telegram
       name: Veylor on Telegram
@@ -72,6 +74,10 @@ theme:
 plugins:
   - search
 markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
   - tables
   - toc:
       permalink: true

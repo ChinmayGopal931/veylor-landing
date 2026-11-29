@@ -12,8 +12,23 @@
   --md-typeset-a-color: #ff9ba5;
   --md-accent-fg-color: #ffb4bc;
   --md-primary-fg-color: #161619;
-  --md-code-bg-color: #202025;
-  --md-code-fg-color: #f5d5db;
+  --md-code-bg-color: #1c1c22;
+  --md-code-fg-color: #e8e6ee;
+  --md-code-hl-keyword-color: #b3b8ff;
+  --md-code-hl-string-color: #9dd6b4;
+  --md-code-hl-number-color: #ffbd94;
+  --md-code-hl-constant-color: #e3b3f0;
+  --md-code-hl-function-color: #92d5ed;
+  --md-code-hl-special-color: #ffabb6;
+  --md-code-hl-variable-color: #b5c9f7;
+  --md-code-hl-comment-color: #a5a3b0;
+  --docs-inline-code: #f5cad5;
+  --docs-inline-bg: #2b232b;
+  --docs-code-caption: #27262e;
+  --docs-get-fg: #a1dbc0;
+  --docs-get-bg: #1d352b;
+  --docs-post-fg: #adcbff;
+  --docs-post-bg: #202f48;
   --docs-line: #35343b;
   --docs-card: #1b1b20;
   --docs-active: #362329;
@@ -23,6 +38,23 @@
   --md-primary-fg-color: #232127;
   --md-typeset-a-color: #9f1839;
   --md-accent-fg-color: #a31639;
+  --md-code-bg-color: #f7f7fa;
+  --md-code-fg-color: #292935;
+  --md-code-hl-keyword-color: #4947a2;
+  --md-code-hl-string-color: #25623e;
+  --md-code-hl-number-color: #8d4220;
+  --md-code-hl-constant-color: #85458a;
+  --md-code-hl-function-color: #0f6077;
+  --md-code-hl-special-color: #9e3650;
+  --md-code-hl-variable-color: #35568e;
+  --md-code-hl-comment-color: #62616f;
+  --docs-inline-code: #7d2946;
+  --docs-inline-bg: #f5ecf1;
+  --docs-code-caption: #ededf2;
+  --docs-get-fg: #205c40;
+  --docs-get-bg: #e5f2e9;
+  --docs-post-fg: #294e87;
+  --docs-post-bg: #e9eef8;
   --docs-line: #dfdce1;
   --docs-card: #faf9fa;
   --docs-active: #fbebef;
@@ -40,7 +72,51 @@
 .md-typeset a:not(.headerlink):hover { text-decoration: underline; text-underline-offset: .15em; }
 .md-typeset table:not([class]) { font-size: .75rem; border-color: var(--docs-line); border-radius: .35rem; }
 .md-typeset table:not([class]) th { background: var(--docs-card); }
-.md-typeset pre > code { border: 1px solid var(--docs-line); border-radius: .35rem; }
+/* The page text keeps inline identifiers distinct from complete, copyable examples. */
+.md-content .md-typeset :not(pre) > code {
+  padding: .12em .32em;
+  color: var(--docs-inline-code);
+  background: var(--docs-inline-bg);
+  border-radius: .18rem;
+}
+.md-typeset .highlight > pre > code {
+  border: 1px solid var(--docs-line);
+  border-radius: .35rem;
+  line-height: 1.6;
+}
+.md-typeset .highlight > .filename {
+  padding: .45rem 2.65rem .45rem .8rem;
+  color: var(--md-code-fg-color);
+  background: var(--docs-code-caption);
+  border: 1px solid var(--docs-line);
+  border-bottom: 0;
+  border-radius: .35rem .35rem 0 0;
+  font-family: var(--md-text-font);
+  font-weight: 600;
+}
+.md-typeset .highlight > .filename + pre > code { border-radius: 0 0 .35rem .35rem; }
+.md-typeset .highlight .md-code__nav { background: var(--md-code-bg-color); }
+.md-typeset .highlight > .filename + pre > .md-code__nav {
+  inset-block: auto 100%;
+  right: .22rem;
+  padding: .12rem;
+  margin-bottom: .13rem;
+  background: transparent;
+}
+.md-typeset .highlight .md-code__button[data-md-type="copy"] {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--md-default-fg-color--light);
+  background: var(--docs-code-caption);
+  border: 1px solid var(--docs-line);
+  border-radius: .25rem;
+}
+.md-typeset .highlight .md-code__button[data-md-type="copy"]:is(:hover, :focus-visible) {
+  color: var(--md-accent-fg-color);
+  border-color: currentColor;
+}
+.md-typeset .highlight .md-code__button[data-md-type="copy"]:focus-visible,
+.docs-copy:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
 .md-typeset img[src$="app-0zkusdc.webp"] { display: block; width: min(12rem, 72%); height: auto; margin: 1.75rem auto; }
 .md-typeset img[src$="zcash-donation-qr.png"] { display: block; width: 208px; max-width: 100%; height: auto; image-rendering: pixelated; }
 .md-typeset #get-started + ul { list-style: none; margin: .9rem 0 1.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
@@ -50,7 +126,52 @@
 .md-typeset #get-started + ul strong a { color: var(--md-default-fg-color); font-size: .86rem; }
 .md-typeset #get-started + ul a::before { content: ""; position: absolute; inset: 0; }
 .md-typeset #get-started + ul a::after { content: "→"; position: absolute; top: .9rem; right: .7rem; color: var(--md-typeset-a-color); }
-.copy-handbook { margin-inline-start: .7rem; padding: .24rem .65rem; cursor: pointer; color: var(--md-typeset-a-color); background: var(--docs-card); border: 1px solid var(--docs-line); border-radius: .3rem; font-size: .72rem; }
+.docs-page-tools { float: inline-end; margin: .05rem 0 .45rem .8rem; }
+.md-typeset .docs-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  white-space: nowrap;
+  min-height: 1.65rem;
+  padding: .2rem .55rem;
+  cursor: pointer;
+  color: var(--md-default-fg-color--light);
+  background: var(--docs-card);
+  border: 1px solid var(--docs-line);
+  border-radius: .3rem;
+  font: 600 .65rem/1.25 var(--md-text-font);
+}
+.md-typeset .docs-copy::before {
+  content: "";
+  width: .75rem;
+  height: .75rem;
+  background: currentColor;
+  mask: var(--md-clipboard-icon) center / contain no-repeat;
+}
+.md-typeset .docs-copy[hidden] { display: none; }
+.md-typeset .docs-copy:hover { color: var(--md-typeset-a-color); border-color: currentColor; }
+.md-typeset a + .docs-copy { margin-inline-start: .5rem; }
+.docs-page-tools a + .docs-copy { margin-inline-start: 0; }
+.docs-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.docs-copy-selection { position: fixed; inset: 0 auto auto 0; opacity: 0; }
+.md-sidebar--primary .md-nav__link .docs-endpoint {
+  display: flex;
+  align-items: baseline;
+  gap: .35rem;
+}
+.docs-method {
+  display: inline-block;
+  flex: none;
+  min-width: 2.45em;
+  padding: .14em .28em;
+  border-radius: .17rem;
+  font: 700 .52rem/1.4 var(--md-code-font);
+  text-align: center;
+  letter-spacing: .015em;
+}
+.docs-method[data-method="GET"] { color: var(--docs-get-fg); background: var(--docs-get-bg); }
+.docs-method[data-method="POST"] { color: var(--docs-post-fg); background: var(--docs-post-bg); }
+@media print { .docs-page-tools, .md-typeset button.docs-copy { display: none; } }
 .md-footer-meta__inner { align-items: center; gap: .25rem 1rem; padding: .45rem .8rem; }
 .docs-footer-email { padding-block: .5rem; font-size: .75rem; }
 .md-footer-meta .md-social { margin: 0; padding: 0; }

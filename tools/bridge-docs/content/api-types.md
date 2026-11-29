@@ -1,38 +1,25 @@
 # Endpoints and JSON types
 
-Use `https://api-testnet.veylor.cash` as the base URL. Each endpoint below links to its JSON request and success response. The same definitions are available as an OpenAPI 3.1 file for client generation and validation. [Download openapi.yaml](https://docs.veylor.cash/openapi.yaml)
-
-Send POST bodies as `application/json`. Replace `{quoteId}` or `{swapId}` with the corresponding 32-byte hex ID, including the `0x` prefix. On relayer requests for an accepted swap, send its ticket in the `ZecSwap-Ticket` header for that swap’s rate allowance. The wallet signs the operation separately.
+Use the endpoint index to look up a request, its response and possible errors. The type definitions below describe the JSON exchanged by the public testnet API. [API overview](api.md) · [OpenAPI 3.1 file](https://docs.veylor.cash/openapi.yaml)
 
 ## Request a quote
 
-This requests a disposable forward quote with a public payout address. The response is a [ForwardQuote](api-types.md#forwardquote). Its `amount` is a **decimal string** in token base units. Its `depositZat` is a **JSON integer** in zatoshis. Use the wallet-generated payout when requesting a quote you intend to accept. [Shielded payout setup](quickstart.md)
-
-```bash
-curl -fsS https://api-testnet.veylor.cash/maker/v1/quote \
-  -H 'Content-Type: application/json' \
-  --data '{"units":1000000,"payout":"0x0000000000000000000000000000000000000001"}'
-```
+Start with a forward quote to see the price of exchanging TAZ for tUSD. Its `amount` is a decimal *string* in token base units. Its `depositZat` is an *integer* in zatoshis. [Request, field types and example response](api/endpoints/quote-forward.md)
 
 ## Read a swap response
 
-For example, `GET /maker/v1/reverse/swaps/{swapId}` can return the following while the maker waits for funding. The deadlines are Unix timestamps in seconds. The response always includes `depositTxid`. Its value is `null` until the maker records the Zcash deposit. [ReverseStatus](api-types.md#reversestatus)
-
-```json
-{
-  "swapId": "0x0000000000000000000000000000000000000000000000000000000000000001",
-  "phase": "awaitingFunding",
-  "depositTxid": null,
-  "readyDeadline": 1900000000,
-  "refundAfter": 1900003600
-}
-```
-
-For a delegated claim, `POST /relayer/v1/claim/hold` can return `{"held":true}` while the relayer holds the claim, or a `transactions` array if the claim already settled. An empty array means this request submitted no new transaction. Check the escrow and wallet to confirm the payout.
+Use the reverse status endpoint to follow an accepted return swap. The maker always includes `depositTxid`. Its value is `null` until the maker records the Zcash deposit. [Status fields, success and error responses](api/endpoints/get-reverse-status.md)
 
 ## Error responses
 
-Service errors include a machine-readable `code` and a human-readable `error`. For example, an unknown accepted reverse swap returns HTTP 404 with `{"code":"unknownSwap","error":"swap is unknown"}`. Branch on the code. Diagnostic text can change.
+Service errors include a machine-readable `code` and a human-readable `error`. Use `code` to decide what the client should do. For example, a lookup for an unknown reverse swap returns the following body.
+
+```json title="404 · Unknown swap"
+{
+  "code": "unknownSwap",
+  "error": "swap is unknown"
+}
+```
 
 | HTTP | Meaning and next step |
 | --- | --- |
