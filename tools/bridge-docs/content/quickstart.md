@@ -102,6 +102,6 @@ Run one swap at a time per wallet directory. If interrupted, restore the same se
 
 ## Use the payout for a return swap
 
-If you plan to swap back, size the forward quote before you fund it. The spendable Railgun payout must cover the reverse escrow, the relayer’s `reverseFunding.fee` and Railgun’s unshield fee. The one-tUSD quote above illustrates pricing. Use live terms and the actual private balance to choose a return amount. The reference CLI has no reverse command. [Implement the return leg](api.md#spend-the-forward-payout)
+If you plan to swap back, size the forward quote before you fund it. The spendable Railgun payout must cover the reverse escrow, the relayer’s `reverseFunding.fee` and Railgun’s unshield fee. The one-tUSD quote above illustrates pricing. Use live terms and the actual private balance to choose a return amount. Use the companion CLI for the return leg. [Run the complete testnet example](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip) · [Return API](api.md#spend-the-forward-payout)
 
 In a completed Sepolia test, a **2 tUSD** gross quote left **1.895250 tUSD** spendable after the payout and shielding fees. Returning **1 tUSD** used **1.253132 tUSD** from that balance, including both funding fees. The relayer paid the Ethereum gas on both legs.
