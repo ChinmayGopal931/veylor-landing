@@ -16,6 +16,7 @@ nav:
       - Shield and send ZEC: wallet/zcash.md
       - Receive, send and withdraw: wallet/transfers.md
       - Swap ZEC and 0zkUSDC: wallet/swaps.md
+      - Choose your network endpoints: wallet/endpoints.md
       - Wallet source on GitHub: https://github.com/ChinmayGopal931/vizor-fork
   - Releases:
       - Downloads and release notes: releases.md
