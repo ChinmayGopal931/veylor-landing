@@ -1,5 +1,5 @@
 site_name: Veylor Docs
-site_description: How Veylor swaps shielded ZEC and Railgun USDC, how its self-custodial wallet works, and how to build on testnet.
+site_description: Swap shielded ZEC for 0zkUSDC or regular USDC on Ethereum, receive funds in Veylor, and integrate the testnet bridge API.
 site_url: https://docs.veylor.cash/
 nav:
   - Introduction: index.md
@@ -8,7 +8,7 @@ nav:
   - Bridge API reference: api.md
   - Verify a wallet download: security/release-verification.md
 docs_dir: content
-site_dir: ../../bridge-api
+site_dir: site
 theme:
   name: null
   custom_dir: theme

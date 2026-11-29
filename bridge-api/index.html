@@ -2,95 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Veylor bridge · Veylor Docs</title>
-  <meta name="description" content="How Veylor swaps shielded ZEC and Railgun USDC, how its self-custodial wallet works, and how to build on testnet.">
-  <meta name="theme-color" content="#111113">
+  <title>Veylor Docs</title>
   <link rel="canonical" href="https://docs.veylor.cash/">
-  <link rel="icon" href="https://veylor.cash/icon.png">
-
-
-  <link rel="alternate" type="text/plain" href="llms.txt" title="Full guide for agents">
-
-  <link rel="stylesheet" href="guide.css">
+  <script>location.replace(document.querySelector('link[rel="canonical"]').href + location.search + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=https://docs.veylor.cash/">
 </head>
-<body data-bridge-home>
-  <a class="skip" href="#guide">Skip to guide</a>
-  <header><div class="bar">
-    <a class="brand" href="https://veylor.cash/" aria-label="Veylor home"><svg viewBox="-1 -1 85 16" aria-hidden="true"><path d="M0 0L4 14L6 14L10 0M24.5 0L14.5 0L14.5 14L24.5 14M17.1 7L23 7M29 0L34 7L39 0M34 7L34 14M43.5 0L43.5 14L53.5 14M61 0L68 0L68 11L65 14L58 14L58 3ZM72.5 14L72.5 0L80 0L82.5 2.5L82.5 4.5L80 7L72.5 7M79 7L82.5 10.5L82.5 14"/></svg></a><span class="divider">/</span> Docs
-    <a class="releases" href="https://veylor.cash/releases/">Wallet releases ↗</a>
-  </div></header>
-  <div class="layout">
-    <aside><nav aria-label="Documentation">
-      <div class="doc-index">
-
-        <a href="." aria-current="page">Introduction</a>
-
-        <a href="quickstart/">Testnet quickstart</a>
-
-        <a href="protocol/">Swap protocol</a>
-
-        <a href="api/">Bridge API reference</a>
-
-        <a href="security/release-verification/">Verify a wallet download</a>
-
-      </div>
-      <details id="sections" open><summary class="label">In this guide</summary>
-      <div class="section-links">
-
-      <a href="#where-the-funds-go">Where the funds go</a>
-
-      <a href="#use-the-wallet">Use the wallet</a>
-
-      <a href="#try-the-bridge-on-testnet">Try the bridge on testnet</a>
-
-      <a href="#understand-a-swap-before-building">Understand a swap before building</a>
-
-      </div></details>
-
-      <div class="agent-tools"><button id="copy-guide" type="button" hidden>Copy guide for agent</button>
-        <a id="agent-source" href="llms.txt">Read full Markdown ↗</a></div>
-
-    </nav></aside>
-    <main id="guide">
-
-      <p class="network">Zcash <span aria-hidden="true">↔</span> Ethereum</p>
-
-      <h1 id="veylor-bridge">Veylor bridge</h1>
-<p>Veylor lets you swap <strong>shielded ZEC on Zcash</strong> for <strong>USDC shielded on Ethereum</strong>, in either direction. Use the Veylor wallet to make a swap, or integrate the protocol into your own wallet.</p>
-<h2 id="where-the-funds-go">Where the funds go</h2>
-<table>
-<thead>
-<tr>
-<th>You start with</th>
-<th>You receive</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Shielded ZEC in your Zcash wallet</td>
-<td><strong>0zkUSDC</strong> at your Railgun address on Ethereum.</td>
-</tr>
-<tr>
-<td>0zkUSDC in your Railgun wallet</td>
-<td>Shielded ZEC in your own Zcash wallet.</td>
-</tr>
-</tbody>
-</table>
-<p>Railgun is the shielded pool on the Ethereum side. <strong>0zkUSDC</strong> is Veylor’s name for USDC held there. During a swap the ZEC stays in Zcash’s shielded pool. Ethereum records the swap contract and escrow activity publicly. <a href="https://veylor.cash/how-it-works/">How Veylor bridges the two chains</a></p>
-<h2 id="use-the-wallet">Use the wallet</h2>
-<p>Veylor is self-custodial. Your wallet holds the keys that authorize Zcash payments and access your Railgun balance. One recovery phrase restores both balances. The maker supplies the other side of a trade, and the relayer submits authorized Ethereum transactions. Neither needs your recovery phrase. <a href="https://veylor.cash/releases/">Get the Veylor wallet</a></p>
-<h2 id="try-the-bridge-on-testnet">Try the bridge on testnet</h2>
-<p>The quickstart uses <strong>TAZ</strong> on Zcash testnet and <strong>tUSD</strong> on Ethereum Sepolia. Start by asking the maker for a quote. You can inspect the deposit, fees, expiry and expected payout before funding a test wallet. <a href="quickstart/">Open the testnet quickstart</a></p>
-<p>For a first agent task, ask it to <strong>fetch one testnet quote, report the TAZ deposit, any nonrefundable fee, the tUSD available for shielding after the relayer’s fee, and the expiry, then stop before spending</strong>. Agents can read the complete introduction, protocol, quickstart and API reference in one request. <a href="https://docs.veylor.cash/llms.txt">Full guide for agents</a></p>
-<h2 id="understand-a-swap-before-building">Understand a swap before building</h2>
-<p>A forward swap can involve two distinct payments on Zcash. The maker may ask for a small fee to cover the cost of opening escrow. The wallet sends the principal only after verifying that the promised tokens are locked. In the reverse direction, the wallet funds Ethereum escrow first and approves settlement only after it can see the ZEC on Zcash. <a href="protocol/">Follow both directions and their refund paths</a></p>
-<p>Use the API reference when implementing a wallet. It maps the HTTP requests to the client checks and saved state needed to finish or recover a swap. <a href="api/">Wallet integration and API reference</a></p>
-
-      <p class="next-guide"><a href="quickstart/">Next guide · Testnet quickstart →</a></p>
-
-    </main>
-  </div>
-  <script src="guide.js" defer></script>
-</body>
+<body><p><a href="https://docs.veylor.cash/">Continue to Veylor Docs</a></p></body>
 </html>

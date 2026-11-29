@@ -1,19 +1,19 @@
 # Testnet quickstart
 
-Get a quote for selling testnet ZEC (TAZ) for test dollars (tUSD) on Ethereum Sepolia, then complete one shielded swap using the reference wallet. You can stop after the quote without creating a wallet or paying a fee. This walkthrough runs the Zcash-to-Ethereum direction.
+Get a quote for selling testnet ZEC (TAZ) for test dollars (tUSD) on Ethereum Sepolia, then complete one shielded swap using the reference wallet. You can stop after the quote without creating a wallet or paying a fee. The example pays shielded tUSD to your Railgun balance. For a public tUSD payout, the API also supports an Ethereum account that pays its own Sepolia gas. [Payout routes](protocol.md#direct-payout-in-regular-usdc)
 
 ## Connect to testnet
 
 First identify both services. The maker offers the exchange and locks its tokens on Sepolia. The relayer submits the Ethereum claim and shielded payout your wallet authorizes.
 
-The public gateway is `https://zecswap-testnet.pepeman931.workers.dev`. Use `/maker` for quotes and `/relayer` for fees and settlement. Discovery and quotes are public. Keep the wallet seed and swap state on the machine running the CLI.
+The public gateway is `https://api-testnet.veylor.cash`. Use `/maker` for quotes and `/relayer` for fees and settlement. Discovery and quotes are public. Keep the wallet seed and swap state on the machine running the CLI.
 
 For discovery and a quote, you only need Bash, curl and jq. Run these snippets in the same shell so later steps can use the values you set here.
 
 ```bash
 set -euo pipefail
-export ZECSWAP_MAKER_URL=https://zecswap-testnet.pepeman931.workers.dev/maker
-export ZECSWAP_RELAYER_URL=https://zecswap-testnet.pepeman931.workers.dev/relayer
+export ZECSWAP_MAKER_URL=https://api-testnet.veylor.cash/maker
+export ZECSWAP_RELAYER_URL=https://api-testnet.veylor.cash/relayer
 export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
 export ZECSWAP_CONTRACT=0x62ce626c5a30528b8ee33145d491785082a6cf8a
 export ZECSWAP_TOKEN=0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c

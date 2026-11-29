@@ -9,6 +9,7 @@
 - ZEC is held in Zcash's own shielded pool.
 - 0zkUSDC is USDC shielded in Railgun, a non-custodial privacy system on Ethereum, at the wallet's own 0zk address. A USDC deposit is public on Ethereum until it shields, and so is a withdrawal. Between 0zk addresses, nothing is.
 - The bridge swaps shielded ZEC and 0zkUSDC with no custodian. It locks the USDC in a public Ethereum contract first, the ZEC goes to a fresh shielded address whose key is split between the user and the bridge, and a swap that stalls ends in a refund. The ZEC never leaves the shielded pool.
+- The wallet accepts ordinary USDC at its Ethereum deposit address and 0zkUSDC at its Railgun address. Wallet swaps pay into Railgun, where Withdraw sends regular USDC to a public Ethereum address. The bridge API also supports a direct public payout to the signing account.
 - Status: the bridge is in beta on mainnet with real funds. Each swap is capped, the app uses a single bridge for now, and no audit is published.
 - Also in the wallet: Keystone and Ledger hardware wallets, Tor, private queries, coinholder voting, and English, Korean and Chinese.
 - Veylor is built on Vizor (https://vizor.cash/) and published by Zapp LLC. Contact: hello@veylor.cash.
@@ -21,7 +22,7 @@
 - [Verify a wallet download](https://docs.veylor.cash/security/release-verification/): platform checks, the Android signing fingerprint and offline verification.
 - [Bridge protocol](https://docs.veylor.cash/protocol/): both directions, shielded balances, fees, settlement windows and recovery.
 - [Testnet quickstart](https://docs.veylor.cash/quickstart/): discover the deployment, preview a quote and run a forward swap.
-- [Testnet bridge API for agents](https://docs.veylor.cash/llms.txt): complete guide to quoting and swapping TAZ for Sepolia tUSD with the public gateway and local wallet CLI, and integrating the bridge into a wallet. Also available at [llm.txt](https://docs.veylor.cash/llm.txt).
+- [Testnet bridge API for agents](https://docs.veylor.cash/llm.txt): complete guide to quoting and swapping TAZ for Sepolia tUSD with the public gateway and local wallet CLI, and integrating the bridge into a wallet.
 - [Privacy policy](https://veylor.cash/privacy/): what the app keeps on the device and every network service it contacts.
 - [Support Veylor](https://veylor.cash/support-veylor/): the ZEC donation address.
 

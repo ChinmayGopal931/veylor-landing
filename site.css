@@ -687,7 +687,11 @@ main > .section + .section::after {
 .tb-links a:hover::after { transform: none; }
 .tb-end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .tb-links + .tb-end { margin-left: 0; }
-@media (max-width: 900px) { .tb-links { display: none; } .tb-links + .tb-end { margin-left: auto; } }
+@media (max-width: 900px) {
+  .topbar { gap: clamp(10px, 2.5vw, 22px); }
+  .tb-links a:not(.tb-docs) { display: none; }
+  .tb-docs { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 /* ---------- Long text (privacy policy) ---------- */
 .doc { position: relative; z-index: 1; max-width: 740px; margin: 0 auto; padding: 40px 20px 72px; }

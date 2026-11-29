@@ -174,14 +174,10 @@ and "Keeping the copy true" apply to them:
 2. In the repository: **Settings → Pages → Build and deployment**, choose
    "Deploy from a branch", `main`, `/ (root)`. The `CNAME` file sets the
    custom domain.
-3. In Porkbun, open veylor.cash's **DNS** records:
-   - delete Porkbun's parking records (the `ALIAS` on `veylor.cash` and the
-     `*` wildcard `CNAME`, both pointing at `pixie.porkbun.com`);
-   - add four `A` records for `veylor.cash`: `185.199.108.153`,
-     `185.199.109.153`, `185.199.110.153`, `185.199.111.153`;
-   - add a `CNAME` for `www` pointing at `<github-user>.github.io`;
-   - **keep** the `MX` and `TXT` records Porkbun created for email forwarding,
-     or `hello@veylor.cash` stops receiving mail.
+3. Manage the apex and `www` records in the `veylor.cash` zone in Cloudflare.
+   The apex uses the GitHub Pages addresses and `www` points to the site's GitHub Pages hostname.
+   Cloudflare manages the separate `docs` record through the documentation Worker's custom domain.
+   Keep the existing mail records for email forwarding.
 4. Back in **Settings → Pages**, wait for the certificate, then tick
    **Enforce HTTPS**.
 
@@ -197,27 +193,28 @@ Veylor release starts using a new service, add it there and change the
 [wallet release verification](https://docs.veylor.cash/security/release-verification/).
 The introduction, protocol, testnet quickstart and API reference live under
 `tools/bridge-docs/content/`. The build joins those four chapters into one
-complete Markdown guide at both `/llms.txt` and `/llm.txt`.
+complete Markdown guide at `/llm.txt`.
 Edit `tools/bridge-docs/content/security/release-verification.md` for wallet
 verification. Its worked examples name specific releases. Each newly generated
 releases page supplies the exact filename, workflow and tagged commit in the
-verification commands for each attested artifact. The docs build writes
-`bridge-api/`, also served on the landing site at `/bridge-api/`.
+verification commands for each attested artifact. The docs build writes to
+`tools/bridge-docs/site/`. The old HTML pages under `/bridge-api/` forward
+bookmarks to the corresponding page on the docs subdomain.
 
 From the repo root, build the guide with MkDocs and preview the site:
 
 ```sh
 uvx --from mkdocs==1.6.1 mkdocs build --strict -f tools/bridge-docs/mkdocs.yml
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory tools/bridge-docs/site
 ```
 
-Commit the generated files with their source. To publish the docs subdomain,
+Commit the documentation source. To publish the built docs to the subdomain,
 run the following from the repo root with a Cloudflare CLI session for the
 veylor.cash zone. This uploads only the static documentation directory.
 
 ```sh
 cd tools/bridge-docs
-npx --yes cf@1.0.0-rc.6 deploy ../../bridge-api
+npx --yes cf@1.0.0-rc.6 deploy ./site
 ```
 
 When the testnet deployment changes, verify the maker's info and relayer's terms

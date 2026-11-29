@@ -10,7 +10,7 @@
   <link rel="icon" href="https://veylor.cash/icon.png">
 {% set bridge = page.file.src_uri != 'security/release-verification.md' %}
 {% if bridge %}
-  <link rel="alternate" type="text/plain" href="{{ 'llms.txt' | url }}" title="Full guide for agents">
+  <link rel="alternate" type="text/plain" href="{{ 'llm.txt' | url }}" title="Full guide for agents">
 {% endif %}
   <link rel="stylesheet" href="{{ 'guide.css' | url }}">
 </head>
@@ -35,7 +35,7 @@
       </div></details>
 {% if bridge %}
       <div class="agent-tools"><button id="copy-guide" type="button" hidden>Copy guide for agent</button>
-        <a id="agent-source" href="{{ 'llms.txt' | url }}">Read full Markdown ↗</a></div>
+        <a id="agent-source" href="{{ 'llm.txt' | url }}">Read full Markdown ↗</a></div>
 {% endif %}
     </nav></aside>
     <main id="guide">

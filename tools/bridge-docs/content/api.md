@@ -1,6 +1,6 @@
 # Bridge API reference
 
-The public testnet gateway is `https://zecswap-testnet.pepeman931.workers.dev`. It serves the maker and relayer routes below. An HTTP quote is enough to preview a price. A wallet is needed to authorize a swap, verify escrow on Ethereum, create a shielded Zcash payment and recover it if the swap refunds.
+The public testnet gateway is `https://api-testnet.veylor.cash`. It serves the maker and relayer routes below. An HTTP quote is enough to preview a price. A wallet is needed to authorize a swap, verify escrow on Ethereum, create a shielded Zcash payment and recover it if the swap refunds.
 
 ## Forward API reference
 
@@ -14,6 +14,8 @@ Use these routes for shielded TAZ to Sepolia tUSD. Append each path to the gatew
 | `POST /maker/v1/quote/{quoteId}/accept` | Send the wallet’s `userShare`, `userProof` and `viewingKeys`. Save the returned `swapId`, deadlines and `ticket` before depositing. |
 | `POST /relayer/v1/claim` | Submit the claim prepared by the client when the contract permits it. Send the accepted swap’s `ZecSwap-Ticket` header. |
 | `POST /relayer/v1/payout` | Submit the client’s signed payout and shield data for a claimed swap, with the same ticket. |
+
+Choose the payout route **before requesting the quote**. For shielded tUSD, use `Route::Railgun` with the wallet-generated note and a relayer fee limit. For regular tUSD, use `Route::Account` with a signing Ethereum connection. Set `payout` to that signer’s address and omit `payoutNote`. The signer pays Sepolia ETH for the on-chain claim and withdrawal. The two relayer POST endpoints in the table apply only to the shielded route. [Reference CLI route selection](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-cli/src/swap.rs#L115-L132)
 
 On `402 feeRequired` after broadcasting the open fee, wait for the existing payment to be mined and retry the same acceptance after `Retry-After`. On `503`, respect `Retry-After` when supplied. Keep the original state across retries so a timeout cannot trigger a second payment.
 
@@ -38,7 +40,7 @@ A quote-only tool needs the discovery, terms and quote endpoints above. For an a
 
 | Integration step | Reference client behavior |
 | --- | --- |
-| Configure a wallet | Construct `User` with `Network::Testnet`, `Settlement::read_only`, the pinned token, and `Route::Railgun` with your relayer fee cap. Set the maker fee cap with `with_max_open_fee`. |
+| Configure a wallet for a shielded payout | Construct `User` with `Network::Testnet`, `Settlement::read_only`, the pinned token, and `Route::Railgun` with your relayer fee cap. Set the maker fee cap with `with_max_open_fee`. |
 | Quote and budget | Reserve a fresh wallet swap index. `User::quote(index, units)` checks the deployment and maker proof and binds the payout to the wallet. Apply your spend limit to this quote’s `depositZat` and fees before paying. Parse token amounts and fees as integer base units. |
 | Open the swap | Persist the index and `Quoted` together. If `Quoted::fee_due` returns a fee, save the prepared payment’s transaction ID before broadcasting and wait for it to be mined. Call `User::accept` and persist the returned `UserSwap`. |
 | Fund and settle | `User::verify` checks the opened swap and returns the joint account. Save the deposit transaction ID before broadcasting. Follow `User::state` on Sepolia. Use `User::claim` for settlement and `User::refund_key` to recover a deposited balance after an on-chain refund. |
