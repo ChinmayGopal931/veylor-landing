@@ -116,7 +116,7 @@
       "signed_from": "-unsigned.apk"
     },
     {
-      "match": "-unsigned\\.apk$",
+      "match": "^veylor-[0-9.]+-[0-9]+-unsigned\\.apk$",
       "label": "The attested build, unsigned · for checking"
     },
     {

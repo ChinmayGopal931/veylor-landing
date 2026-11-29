@@ -1,6 +1,12 @@
-site_name: Veylor Bridge API
-site_description: Swap shielded Zcash testnet coins for tUSD on Ethereum Sepolia with the Veylor bridge.
+site_name: Veylor Docs
+site_description: How Veylor swaps shielded ZEC and Railgun USDC, how its self-custodial wallet works, and how to build on testnet.
 site_url: https://docs.veylor.cash/
+nav:
+  - Introduction: index.md
+  - Testnet quickstart: quickstart.md
+  - Swap protocol: protocol.md
+  - Bridge API reference: api.md
+  - Verify a wallet download: security/release-verification.md
 docs_dir: content
 site_dir: ../../bridge-api
 theme:

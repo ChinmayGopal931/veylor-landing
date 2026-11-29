@@ -858,24 +858,28 @@ a.platform:focus-visible { outline: none; background: rgba(60, 6, 16, 0.95); box
 .rel-actions .link-hud, .ver-links .link-hud, .rel-foot .link-hud { font-size: 11px; }
 
 /* Versions: a release opens to its files, their SHA-256s and what's new. */
-.rel-filter { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; color: var(--muted); }
-.rel-filter select { padding: 7px 12px; font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--steel); }
+.rel-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 16px; color: var(--muted); }
+.rel-filter label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rel-filter select, .rel-filter input { max-width: 100%; padding: 7px 12px; font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--steel); }
 .rel-filter[hidden], .ver[hidden] { display: none; }
 .versions { display: grid; gap: 10px; max-width: 920px; }
 .ver { --c: 10px; --edge: linear-gradient(135deg, rgba(255, 46, 62, 0.4), rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0.12)); --fill: #080707; }
 .ver:has(> details[open]) { --edge: var(--lit-edge); }
-.ver summary, .howto summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 16px 20px; cursor: pointer; list-style: none; }
-.ver summary::-webkit-details-marker, .howto summary::-webkit-details-marker { display: none; }
-.ver summary::after, .howto summary::after { content: ""; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 1px solid var(--red-hot); border-bottom: 1px solid var(--red-hot); transform: translateY(-2px) rotate(45deg); }
-.ver details[open] summary::after, .howto details[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.ver summary:hover .ver-num { color: var(--red-core); text-shadow: 0 0 12px rgba(255, 46, 62, 0.6); }
-.ver summary:focus-visible, .howto summary:focus-visible { outline: 1px solid var(--red-core); outline-offset: -4px; }
+.ver > details > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 16px 20px; cursor: pointer; list-style: none; }
+.ver > details > summary::-webkit-details-marker { display: none; }
+.ver > details > summary::after { content: ""; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 1px solid var(--red-hot); border-bottom: 1px solid var(--red-hot); transform: translateY(-2px) rotate(45deg); }
+.ver > details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.ver > details > summary:hover .ver-num { color: var(--red-core); text-shadow: 0 0 12px rgba(255, 46, 62, 0.6); }
+.ver > details > summary:focus-visible { outline: 1px solid var(--red-core); outline-offset: -4px; }
 .ver-plat { width: 78px; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--red); text-shadow: 0 0 10px rgba(255, 46, 62, 0.55); }
 .ver-num { font-weight: 100; font-size: 24px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
 .ver-date { font-size: 13px; color: var(--dim); }
 .ver-body { margin: 0 1px; padding: 0 20px 22px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
 .files { list-style: none; margin: 0; padding: 0; }
 .file { padding: 14px 0 13px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.file-check { margin-top: 8px; }
+.file-check summary { width: fit-content; cursor: pointer; color: var(--red-core); font-size: 13px; }
+.file-check p { margin: .5rem 0; color: var(--muted); font-size: 14px; }
 .file-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .file-name { font-family: var(--mono); font-size: 13.5px; color: #fff; overflow-wrap: anywhere; }
 .file-name:hover { color: var(--red-hot); text-decoration: none; }
@@ -903,26 +907,19 @@ a.badge:hover { text-decoration: none; background: rgba(255, 46, 62, 0.24); }
 .copy:hover { color: #fff; border-color: rgba(255, 46, 62, 0.7); background: rgba(255, 46, 62, 0.16); }
 .copy[hidden] { display: none; }
 
-/* Verify: the steps folded into one panel. */
-.howto { max-width: 920px; --c: 12px; --edge: linear-gradient(135deg, rgba(255, 46, 62, 0.55), rgba(255, 255, 255, 0.1) 45%, rgba(255, 255, 255, 0.15)); --fill: #070606; }
-.howto summary { padding: 18px 22px; font-size: 12px; letter-spacing: 0.26em; text-transform: uppercase; color: #fff; }
-.howto summary:hover { color: var(--red-core); text-shadow: 0 0 10px rgba(255, 46, 62, 0.6); }
-.howto-body { display: grid; gap: 30px; margin: 0 1px; padding: 22px 22px 26px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
-.vstep h3 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; font-weight: 300; font-size: 16px; letter-spacing: 0.02em; color: #fff; }
-.vstep p { margin: 0 0 12px; max-width: 44em; font-size: 14.5px; color: var(--muted); }
+/* Verification commands for individual release files. */
 .cmd { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding: 10px 10px 10px 14px; --c: 8px; --edge: rgba(255, 255, 255, 0.12); --fill: #040303; }
 .cmd-os { flex: none; width: 62px; font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--red-core); }
 .section .cmd code { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; color: #fff; overflow-wrap: anywhere; }
 .cmd code::before { content: "$ "; color: var(--dim); }
-.howto-note { margin: 0; font-size: 13.5px; color: var(--dim); }
 .rel-foot { display: flex; flex-wrap: wrap; gap: 12px 30px; margin: 26px 0 0; }
 @media (max-width: 560px) {
   .cmd { flex-wrap: wrap; row-gap: 6px; } .cmd-os { flex-basis: 100%; }
   .file-size { margin-left: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ver summary::after, .howto summary::after { transition: transform 0.2s ease; }
-  .copy, .badge, .file-name, .howto summary { transition: color 0.15s, background-color 0.15s, border-color 0.15s; }
+  .ver > details > summary::after { transition: transform 0.2s ease; }
+  .copy, .badge, .file-name { transition: color 0.15s, background-color 0.15s, border-color 0.15s; }
 }
 
 /* ---------- Home: get paid, languages, what's next, FAQ ---------- */

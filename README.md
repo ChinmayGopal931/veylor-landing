@@ -191,12 +191,18 @@ Section 5 of the policy lists every network service the app contacts. When a
 Veylor release starts using a new service, add it there and change the
 "Last updated" date.
 
-## Testnet bridge documentation
+## Wallet and testnet bridge documentation
 
-[docs.veylor.cash](https://docs.veylor.cash/) serves the browser guide, and
-[/llms.txt](https://docs.veylor.cash/llms.txt) serves the same guide as Markdown
-for agents. Edit `tools/bridge-docs/content/index.md`. The build writes
-`bridge-api/`, which also works on the landing site at `/bridge-api/`.
+[docs.veylor.cash](https://docs.veylor.cash/) hosts the testnet bridge guide and
+[wallet release verification](https://docs.veylor.cash/security/release-verification/).
+The introduction, protocol, testnet quickstart and API reference live under
+`tools/bridge-docs/content/`. The build joins those four chapters into one
+complete Markdown guide at both `/llms.txt` and `/llm.txt`.
+Edit `tools/bridge-docs/content/security/release-verification.md` for wallet
+verification. Its worked examples name specific releases. Each newly generated
+releases page supplies the exact filename, workflow and tagged commit in the
+verification commands for each attested artifact. The docs build writes
+`bridge-api/`, also served on the landing site at `/bridge-api/`.
 
 From the repo root, build the guide with MkDocs and preview the site:
 

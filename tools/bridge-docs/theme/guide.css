@@ -71,3 +71,10 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   .section-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: .6rem 0; }
   .agent-tools { margin: .4rem 0 0; padding: 0; border: 0; }
 }
+
+.doc-index { padding-bottom: .75rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.doc-index a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+@media (max-width: 760px) {
+  .doc-index { display: flex; gap: .4rem 1rem; flex-wrap: wrap; margin-bottom: .45rem; }
+}
+.next-guide { margin-top: 2.8rem; padding-top: 1rem; border-top: 1px solid var(--line); }

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify a wallet download · Veylor Docs</title>
+  <meta name="description" content="Check a Veylor wallet download against its SHA-256, GitHub build provenance and Android signing certificate before installing it.">
+  <meta name="theme-color" content="#111113">
+  <link rel="canonical" href="https://docs.veylor.cash/security/release-verification/">
+  <link rel="icon" href="https://veylor.cash/icon.png">
+
+
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to guide</a>
+  <header><div class="bar">
+    <a class="brand" href="https://veylor.cash/" aria-label="Veylor home"><svg viewBox="-1 -1 85 16" aria-hidden="true"><path d="M0 0L4 14L6 14L10 0M24.5 0L14.5 0L14.5 14L24.5 14M17.1 7L23 7M29 0L34 7L39 0M34 7L34 14M43.5 0L43.5 14L53.5 14M61 0L68 0L68 11L65 14L58 14L58 3ZM72.5 14L72.5 0L80 0L82.5 2.5L82.5 4.5L80 7L72.5 7M79 7L82.5 10.5L82.5 14"/></svg></a><span class="divider">/</span> Docs
+    <a class="releases" href="https://veylor.cash/releases/">Wallet releases ↗</a>
+  </div></header>
+  <div class="layout">
+    <aside><nav aria-label="Documentation">
+      <div class="doc-index">
+
+        <a href="../..">Introduction</a>
+
+        <a href="../../quickstart/">Testnet quickstart</a>
+
+        <a href="../../protocol/">Swap protocol</a>
+
+        <a href="../../api/">Bridge API reference</a>
+
+        <a href="./" aria-current="page">Verify a wallet download</a>
+
+      </div>
+      <details id="sections" open><summary class="label">In this guide</summary>
+      <div class="section-links">
+
+      <a href="#check-the-file-hash">Check the file hash</a>
+
+      <a href="#linux-and-windows">Linux and Windows</a>
+
+      <a href="#android">Android</a>
+
+      <a href="#iphone-and-mac">iPhone and Mac</a>
+
+      <a href="#verify-a-build-offline">Verify a build offline</a>
+
+      <a href="#if-a-check-fails">If a check fails</a>
+
+      </div></details>
+
+    </nav></aside>
+    <main id="guide">
+
+      <p class="network">Wallet security</p>
+
+      <h1 id="verify-a-wallet-download">Verify a wallet download</h1>
+<p>Open the version you downloaded on the releases page. Match the <strong>platform, version, architecture and filename</strong>. Some releases reuse the same installer name. Each file row has its own SHA-256, and files with a build record have a verification command for that release. <a href="https://veylor.cash/releases/#versions">Find your release</a></p>
+<h2 id="check-the-file-hash">Check the file hash</h2>
+<p>Run one of these commands from the folder containing your download. Substitute your actual filename. Compare the entire 64-character SHA-256 with the value for that file on the release page. Uppercase and lowercase digits represent the same hash.</p>
+<p><strong>Linux</strong> · Example Debian package</p>
+<pre><code class="language-bash">sha256sum veylor_0.9.4_amd64.deb
+</code></pre>
+<p><strong>macOS</strong> · Example Android APK downloaded to a Mac</p>
+<pre><code class="language-bash">shasum -a 256 veylor-1.0.6-14.apk
+</code></pre>
+<p><strong>Windows</strong> · PowerShell, x64 installer</p>
+<pre><code class="language-powershell">(Get-FileHash .\Veylor-windows-x64-Setup.exe -Algorithm SHA256).Hash
+</code></pre>
+<p>A match establishes that your file has the published bytes. To check who built those bytes and which source revision they used, verify the build record as well.</p>
+<h2 id="linux-and-windows">Linux and Windows</h2>
+<p>Under the file you downloaded, open <strong>Verification commands</strong> and run the build check with GitHub CLI. It verifies the file against a signed attestation and checks the repository, the platform’s workflow and the full source commit. For example, this command checks the x64 Debian package from Linux v0.9.4. <a href="https://cli.github.com/">GitHub CLI</a> · <a href="https://veylor.cash/releases/#v-linux-0.9.4">Linux v0.9.4</a></p>
+<pre><code class="language-bash">gh attestation verify veylor_0.9.4_amd64.deb --repo ChinmayGopal931/vizor-fork --signer-workflow ChinmayGopal931/vizor-fork/.github/workflows/veylor-linux.yml --source-digest a7d212d44da49735643ba3b9fc1200854e05fdec
+</code></pre>
+<p>A successful command exits with status zero. GitHub’s build record and Windows publisher signing are separate checks. The Windows v0.9.4 installers ship without an Authenticode publisher signature. Older entries labeled <strong>No build record</strong> offer checksum verification only. <a href="https://veylor.cash/releases/#v-windows-0.9.4">Windows v0.9.4</a> · <a href="https://cli.github.com/manual/gh_attestation_verify">GitHub verification options</a></p>
+<h2 id="android">Android</h2>
+<p>For a direct APK, download the installable APK <strong>and</strong> the matching <code>-unsigned.apk</code> from the same release. The unsigned file is the build GitHub attests. Veylor signs the installable file afterward. The commands below use v1.0.6, build 14. <a href="https://veylor.cash/releases/#v-android-1.0.6">Android v1.0.6</a></p>
+<h3 id="check-the-apk-signer">Check the APK signer</h3>
+<p>Use <code>apksigner</code> from Android SDK Build Tools. Check that verification succeeds and compare the full value for <code>Signer #1 certificate SHA-256 digest</code> with the fingerprint below. <a href="https://developer.android.com/tools/apksigner">Android SDK Build Tools</a></p>
+<pre><code class="language-bash">apksigner verify --print-certs veylor-1.0.6-14.apk
+</code></pre>
+<p><strong>Veylor direct-download certificate, SHA-256</strong></p>
+<pre><code class="language-text">83f16e2037b09e731e51b3472466db43c4a962ada1fb4e40eaa4c3215a2174f5
+</code></pre>
+<p>You can cross-check the fingerprint in the release’s source tree. <a href="https://github.com/ChinmayGopal931/vizor-fork/blob/a7d212d44da49735643ba3b9fc1200854e05fdec/docs/releases.md">Veylor’s Android signing instructions</a></p>
+<h3 id="verify-the-unsigned-build">Verify the unsigned build</h3>
+<p>Use the command from its file row. For this version, the expected source commit is pinned below.</p>
+<pre><code class="language-bash">gh attestation verify veylor-1.0.6-14-unsigned.apk --repo ChinmayGopal931/vizor-fork --signer-workflow ChinmayGopal931/vizor-fork/.github/workflows/veylor-android.yml --source-digest a7d212d44da49735643ba3b9fc1200854e05fdec
+</code></pre>
+<h3 id="compare-the-two-apks">Compare the two APKs</h3>
+<p>With <code>apksigner</code> and <code>apksigcopier</code> on your PATH, run the comparison. It must exit successfully. This checks that Veylor’s signing step preserved the contents of the attested APK. <a href="https://github.com/obfusk/apksigcopier">apksigcopier</a></p>
+<pre><code class="language-bash">apksigcopier compare veylor-1.0.6-14.apk --unsigned veylor-1.0.6-14-unsigned.apk
+</code></pre>
+<p>For Google Play, update through the Veylor Play listing. The Play and direct-download channels use different signing certificates. If Android reports a signature conflict, keep your existing wallet installed and contact support. <a href="https://play.google.com/store/apps/details?id=com.veylor.app">Veylor on Google Play</a></p>
+<h2 id="iphone-and-mac">iPhone and Mac</h2>
+<p>The releases page links to Veylor’s iPhone TestFlight beta and lists Mac availability. Use the channel shown for your platform. The downloadable wallet checks above apply to the files listed for Android, Linux and Windows. <a href="https://veylor.cash/releases/">Wallet releases</a></p>
+<h2 id="verify-a-build-offline">Verify a build offline</h2>
+<p>On a connected machine, use GitHub CLI to download the artifact’s attestation and obtain Sigstore’s trusted roots. The example uses the Linux v0.9.4 file from above.</p>
+<pre><code class="language-bash">gh attestation download veylor_0.9.4_amd64.deb --repo ChinmayGopal931/vizor-fork
+gh attestation trusted-root &gt; trusted_root.jsonl
+</code></pre>
+<p>Keep the trusted roots and expected commit from a trusted machine. Transfer the artifact, the bundle named by the download command, and the roots to the offline machine. Run the file’s build check there, adding <code>--bundle</code> and <code>--custom-trusted-root</code>. On Linux the bundle filename for this example contains the artifact’s SHA-256.</p>
+<pre><code class="language-bash">gh attestation verify veylor_0.9.4_amd64.deb \
+  --repo ChinmayGopal931/vizor-fork \
+  --signer-workflow ChinmayGopal931/vizor-fork/.github/workflows/veylor-linux.yml \
+  --source-digest a7d212d44da49735643ba3b9fc1200854e05fdec \
+  --bundle sha256:008d6bd8bf757e792a4690b88e83ff4d176c72386ace6f0f81d4b51a2b90d1b3.jsonl \
+  --custom-trusted-root trusted_root.jsonl
+</code></pre>
+<p>An offline check uses the trust information you brought with you. Refresh the roots when preparing a new set of files. <a href="https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline">GitHub’s offline verification guide</a></p>
+<h2 id="if-a-check-fails">If a check fails</h2>
+<p>Leave the file unopened. Confirm the filename, architecture and release tag, then download a fresh copy from the official release. If the hash, build verification or APK certificate still differs, report the platform, version, filename and failed check to Veylor. Keep your recovery phrase private. <a href="https://veylor.cash/#support">Contact Veylor</a></p>
+
+    </main>
+  </div>
+  <script src="../../guide.js" defer></script>
+</body>
+</html>

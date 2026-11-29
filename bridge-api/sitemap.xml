@@ -4,4 +4,20 @@
          <loc>https://docs.veylor.cash/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
+    <url>
+         <loc>https://docs.veylor.cash/api/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.veylor.cash/protocol/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.veylor.cash/quickstart/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.veylor.cash/security/release-verification/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
 </urlset>
