@@ -190,3 +190,31 @@ and "Keeping the copy true" apply to them:
 Section 5 of the policy lists every network service the app contacts. When a
 Veylor release starts using a new service, add it there and change the
 "Last updated" date.
+
+## Testnet bridge documentation
+
+[docs.veylor.cash](https://docs.veylor.cash/) serves the browser guide, and
+[/llms.txt](https://docs.veylor.cash/llms.txt) serves the same guide as Markdown
+for agents. Edit `tools/bridge-docs/content/index.md`. The build writes
+`bridge-api/`, which also works on the landing site at `/bridge-api/`.
+
+From the repo root, build the guide with MkDocs and preview the site:
+
+```sh
+uvx --from mkdocs==1.6.1 mkdocs build --strict -f tools/bridge-docs/mkdocs.yml
+python3 -m http.server 8000
+```
+
+Commit the generated files with their source. To publish the docs subdomain,
+run the following from the repo root with a Cloudflare CLI session for the
+veylor.cash zone. This uploads only the static documentation directory.
+
+```sh
+cd tools/bridge-docs
+npx --yes cf@1.0.0-rc.6 deploy ../../bridge-api
+```
+
+When the testnet deployment changes, verify the maker's info and relayer's terms
+against Sepolia, update the pinned addresses and CLI revision in the guide, and
+rebuild before publishing. The wallet releases follow the existing GitHub Pages
+deployment.

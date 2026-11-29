@@ -31,12 +31,14 @@
         "label": "Google Play",
         "href": "https://play.google.com/store/apps/details?id=com.veylor.app"
       },
-      "download": {
-        "match": "^veylor-[0-9.]+-[0-9]+\\.apk$",
-        "label": "Download APK"
-      },
       "without_release": "Direct APK coming soon.",
-      "headline": "On Google Play"
+      "headline": "On Google Play",
+      "downloads": [
+        {
+          "match": "^veylor-[0-9.]+-[0-9]+\\.apk$",
+          "label": "Download APK"
+        }
+      ]
     },
     {
       "id": "linux",
@@ -46,10 +48,24 @@
       "release": "linux",
       "status": "Available",
       "requirements": "x86_64 and ARM · Ubuntu 22.04+, Debian 12+",
-      "download": {
-        "match": "^veylor_[0-9.]+_amd64\\.deb$",
-        "label": "Download .deb"
-      }
+      "downloads": [
+        {
+          "match": "^veylor_[0-9.]+_amd64\\.deb$",
+          "label": "x64 .deb"
+        },
+        {
+          "match": "^veylor_[0-9.]+_arm64\\.deb$",
+          "label": "ARM64 .deb"
+        },
+        {
+          "match": "^Veylor-linux-x86_64\\.AppImage$",
+          "label": "x64 AppImage"
+        },
+        {
+          "match": "^Veylor-linux-aarch64\\.AppImage$",
+          "label": "ARM64 AppImage"
+        }
+      ]
     },
     {
       "id": "windows",
@@ -59,10 +75,16 @@
       "release": "windows",
       "status": "Available",
       "requirements": "Windows 11 · x64 and ARM",
-      "download": {
-        "match": "^Veylor-windows-x64-Setup\\.exe$",
-        "label": "Download installer"
-      }
+      "downloads": [
+        {
+          "match": "^Veylor-windows-x64-Setup\\.exe$",
+          "label": "x64 installer"
+        },
+        {
+          "match": "^Veylor-windows-arm64-Setup\\.exe$",
+          "label": "ARM64 installer"
+        }
+      ]
     },
     {
       "id": "iphone",

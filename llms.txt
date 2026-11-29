@@ -18,6 +18,7 @@
 - [Veylor](https://veylor.cash/): the wallet, 0zkUSDC, the bridge in brief, the FAQ and where to get the app.
 - [How the bridge works](https://veylor.cash/how-it-works/): a swap step by step, what happens if something goes wrong, and how it compares with NEAR Intents.
 - [Releases](https://veylor.cash/releases/): every download with its SHA-256 and GitHub's signed record of its build, and how to verify one.
+- [Testnet bridge API for agents](https://docs.veylor.cash/llms.txt): complete guide to quoting and swapping TAZ for Sepolia tUSD with the public gateway and local wallet CLI.
 - [Privacy policy](https://veylor.cash/privacy/): what the app keeps on the device and every network service it contacts.
 - [Support Veylor](https://veylor.cash/support-veylor/): the ZEC donation address.
 

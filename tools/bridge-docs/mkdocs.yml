@@ -1,0 +1,14 @@
+site_name: Veylor Bridge API
+site_description: Swap shielded Zcash testnet coins for tUSD on Ethereum Sepolia with the Veylor bridge.
+site_url: https://docs.veylor.cash/
+docs_dir: content
+site_dir: ../../bridge-api
+theme:
+  name: null
+  custom_dir: theme
+plugins: []
+markdown_extensions:
+  - fenced_code
+  - tables
+hooks:
+  - agent_guide.py

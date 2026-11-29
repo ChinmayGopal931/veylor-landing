@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veylor Bridge API · Testnet guide</title>
+  <meta name="description" content="Swap shielded Zcash testnet coins for tUSD on Ethereum Sepolia with the Veylor bridge.">
+  <meta name="theme-color" content="#111113">
+  <link rel="canonical" href="https://docs.veylor.cash/">
+  <link rel="icon" href="https://veylor.cash/icon.png">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="Full guide for agents">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to guide</a>
+  <header><div class="bar">
+    <a class="brand" href="https://veylor.cash/" aria-label="Veylor home"><svg viewBox="-1 -1 85 16" aria-hidden="true"><path d="M0 0L4 14L6 14L10 0M24.5 0L14.5 0L14.5 14L24.5 14M17.1 7L23 7M29 0L34 7L39 0M34 7L34 14M43.5 0L43.5 14L53.5 14M61 0L68 0L68 11L65 14L58 14L58 3ZM72.5 14L72.5 0L80 0L82.5 2.5L82.5 4.5L80 7L72.5 7M79 7L82.5 10.5L82.5 14"/></svg></a><span class="divider">/</span> Developer docs
+    <a class="releases" href="https://veylor.cash/releases/">Wallet releases ↗</a>
+  </div></header>
+  <div class="layout">
+    <aside><nav aria-label="Guide sections">
+      <details id="sections" open><summary class="label">In this guide</summary>
+      <div class="section-links">
+
+      <a href="#connect-to-testnet">Connect to testnet</a>
+
+      <a href="#preview-a-quote">Preview a quote</a>
+
+      <a href="#fund-a-test-wallet">Fund a test wallet</a>
+
+      <a href="#run-a-shielded-swap">Run a shielded swap</a>
+
+      <a href="#forward-api-reference">Forward API reference</a>
+
+      </div></details>
+      <div class="agent-tools"><button id="copy-guide" type="button" hidden>Copy guide for agent</button>
+        <a href="llms.txt">Read as Markdown ↗</a></div>
+    </nav></aside>
+    <main id="guide">
+      <p class="network"><i aria-hidden="true"></i>Zcash testnet <span aria-hidden="true">→</span> Ethereum Sepolia</p>
+      <h1 id="testnet-bridge-api">Testnet bridge API</h1>
+<p>Swap shielded Zcash testnet coins (TAZ) for test dollars (tUSD) on Ethereum Sepolia. The reference CLI runs the wallet locally and shields the payout into that wallet’s Railgun address. The relayer pays the Ethereum gas.</p>
+<h2 id="connect-to-testnet">Connect to testnet</h2>
+<p>The public gateway is <code>https://zecswap-testnet.pepeman931.workers.dev</code>. Use <code>/maker</code> for quotes and <code>/relayer</code> for fees and settlement. Discovery and quotes are public. Keep the wallet seed and swap state on the machine running the CLI.</p>
+<p>Run the examples in one Bash session. On Linux or macOS, install Git, curl, jq, rustup and a native C/C++ build toolchain.</p>
+<pre><code class="language-bash">set -euo pipefail
+export ZECSWAP_MAKER_URL=https://zecswap-testnet.pepeman931.workers.dev/maker
+export ZECSWAP_RELAYER_URL=https://zecswap-testnet.pepeman931.workers.dev/relayer
+export EVM_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+export ZECSWAP_CONTRACT=0x62ce626c5a30528b8ee33145d491785082a6cf8a
+export ZECSWAP_TOKEN=0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c
+
+info=$(curl -fsS &quot;$ZECSWAP_MAKER_URL/v1/info&quot;)
+terms=$(curl -fsS &quot;$ZECSWAP_RELAYER_URL/v1/terms&quot;)
+jq -e --arg c &quot;$ZECSWAP_CONTRACT&quot; --arg t &quot;$ZECSWAP_TOKEN&quot; '
+  .apiVersion == 1 and .zcashNetwork == &quot;testnet&quot; and
+  .chainId == 11155111 and .contract == $c and .token == $t
+' &lt;&lt;&lt; &quot;$info&quot;
+jq -e --arg c &quot;$ZECSWAP_CONTRACT&quot; '
+  .chainId == 11155111 and .contract == $c
+' &lt;&lt;&lt; &quot;$terms&quot;
+</code></pre>
+<p>Both checks must print <code>true</code>. The pinned addresses identify this testnet deployment. Stop on a mismatch and check for a deployment update. <a href="https://sepolia.etherscan.io/address/0x62ce626c5a30528b8ee33145d491785082a6cf8a">Sepolia swap contract</a> · <a href="https://sepolia.etherscan.io/token/0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c">Sepolia tUSD token</a></p>
+<h2 id="preview-a-quote">Preview a quote</h2>
+<p>Ask the maker for a price before funding a wallet. This example uses a nonzero placeholder payout address for a disposable quote. Leave that quote to expire. The CLI requests a fresh quote bound to its own payout when you run a swap.</p>
+<pre><code class="language-bash">units=1000000
+quote=$(curl -fsS -H 'Content-Type: application/json' \
+  --data &quot;{\&quot;units\&quot;:$units,\&quot;payout\&quot;:\&quot;0x0000000000000000000000000000000000000001\&quot;}&quot; \
+  &quot;$ZECSWAP_MAKER_URL/v1/quote&quot;)
+jq '{amount, depositZat, openFeeZat: (.openFee.zat // 0), expiresAt}' &lt;&lt;&lt; &quot;$quote&quot;
+jq '{fee, feeExpiresAt}' &lt;&lt;&lt; &quot;$terms&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>units</code></td>
+<td>Number of maker denominations. Read the resulting token amount from the quote.</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>Gross tUSD payout as a decimal string in base units. 1,000,000 base units = 1 tUSD.</td>
+</tr>
+<tr>
+<td><code>depositZat</code></td>
+<td>Shielded TAZ required for the swap. 100,000,000 zatoshis = 1 TAZ.</td>
+</tr>
+<tr>
+<td><code>openFee.zat</code></td>
+<td>Optional, nonrefundable TAZ fee paid to the maker before opening. Budget it separately from the deposit and Zcash transaction fees.</td>
+</tr>
+<tr>
+<td><code>fee</code></td>
+<td>Relayer fee in token base units, deducted from the payout. It must be below the gross amount.</td>
+</tr>
+<tr>
+<td><code>expiresAt</code>, <code>feeExpiresAt</code></td>
+<td>Unix times in seconds. Refresh the quote or terms after expiry.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="fund-a-test-wallet">Fund a test wallet</h2>
+<p>Build the public CLI from the revision used by this guide. <code>init</code> creates the wallet and prints its Zcash testnet address. Run it once per wallet.</p>
+<pre><code class="language-bash">git clone https://github.com/ChinmayGopal931/zecSwap.git
+cd zecSwap
+git checkout --detach 2470b7cf535185e837bfe5af5e641ea2c964a23f
+cargo build --locked -p zecswap-cli
+cli=&quot;$PWD/target/debug/zecswap-cli&quot;
+umask 077
+export ZECSWAP_CLI_DIR=&quot;$HOME/.veylor/bridge-testnet&quot;
+&quot;$cli&quot; --network testnet init
+</code></pre>
+<p>Send TAZ to the printed address from another test wallet or a testnet faucet. Wait for the spendable balance to cover the quoted deposit, the open fee, and Zcash transaction fees. <a href="https://faucet.testnet.valargroup.dev/">Valar testnet faucet</a></p>
+<pre><code class="language-bash">&quot;$cli&quot; --network testnet status
+</code></pre>
+<h2 id="run-a-shielded-swap">Run a shielded swap</h2>
+<p>Use the same wallet directory for the whole swap. The example caps the open fee at 20,000 zatoshis and the relayer fee at 100,000 token base units (0.1 tUSD). Check the fresh terms against your budget before starting. The CLI quotes again and can pay the open fee as soon as it starts.</p>
+<pre><code class="language-bash">terms=$(curl -fsS &quot;$ZECSWAP_RELAYER_URL/v1/terms&quot;)
+jq -e --argjson amount &quot;$(jq -r .amount &lt;&lt;&lt; &quot;$quote&quot;)&quot; '
+  (.fee | tonumber) as $fee |
+  $fee &lt;= 100000 and $fee &lt; $amount and .feeExpiresAt &gt; now
+' &lt;&lt;&lt; &quot;$terms&quot;
+&quot;$cli&quot; --network testnet swap --units &quot;$units&quot; \
+  --relayer &quot;$ZECSWAP_RELAYER_URL&quot; \
+  --max-open-fee 20000 --max-fee 100000
+</code></pre>
+<p>The CLI builds the acceptance proof, checks the opened swap on Sepolia, funds the joint Zcash address, and follows the claim or refund. A successful payout prints <code>claimed; shielded … into …</code> with the net token amount and the destination. A cancellation or refund has its own output. A successful process exit alone does not identify which outcome occurred.</p>
+<p>Run one swap at a time per wallet directory. If interrupted, restore the same settings and rerun the swap command with the same directory to resume an <strong>unfinished</strong> swap. Running it again after completion starts another swap. Preserve the seed, wallet database, and swap state together.</p>
+<h2 id="forward-api-reference">Forward API reference</h2>
+<p>Append the paths below to the public gateway. POST requests use JSON. For a custom wallet, use the public Rust client to construct proofs, check the contract and determine when to reveal the user share.</p>
+<table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /maker/v1/info</code></td>
+<td>Read the Zcash network, chain ID, swap contract and token.</td>
+</tr>
+<tr>
+<td><code>GET /relayer/v1/terms</code></td>
+<td>Read the relayer address, fee and expiry for this deployment.</td>
+</tr>
+<tr>
+<td><code>POST /maker/v1/quote</code></td>
+<td>Send <code>units</code> and a nonzero Ethereum <code>payout</code>. A shielded payout also binds the wallet-generated <code>payoutNote</code>.</td>
+</tr>
+<tr>
+<td><code>POST /maker/v1/quote/{quoteId}/accept</code></td>
+<td>Send the wallet’s <code>userShare</code>, <code>userProof</code> and <code>viewingKeys</code>. Save the returned <code>swapId</code>, deadlines and <code>ticket</code> before depositing.</td>
+</tr>
+<tr>
+<td><code>POST /relayer/v1/claim</code></td>
+<td>Submit the claim prepared by the client when the contract permits it. Send the accepted swap’s <code>ZecSwap-Ticket</code> header.</td>
+</tr>
+<tr>
+<td><code>POST /relayer/v1/payout</code></td>
+<td>Submit the client’s signed payout and shield data for a claimed swap, with the same ticket.</td>
+</tr>
+</tbody>
+</table>
+<p>On <code>402 feeRequired</code> after broadcasting the open fee, wait for the existing payment to be mined and retry the same acceptance after <code>Retry-After</code>. On <code>503</code>, respect <code>Retry-After</code> when supplied. Keep the original state across retries so a timeout cannot trigger a second payment.</p>
+<p><a href="https://github.com/ChinmayGopal931/zecSwap/tree/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-api/src">Request and response types</a> · <a href="https://github.com/ChinmayGopal931/zecSwap/tree/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-client">Wallet client</a> · <a href="https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/docs/open-fee.md">Open fee protocol</a></p>
+    </main>
+  </div>
+  <script src="guide.js" defer></script>
+</body>
+</html>

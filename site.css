@@ -835,10 +835,10 @@ a.platform:focus-visible { outline: none; background: rgba(60, 6, 16, 0.95); box
 .rel [id] { scroll-margin-top: 96px; }
 .rel-jump { display: flex; flex-wrap: wrap; gap: 12px 30px; }
 .rel-grid { display: grid; gap: 16px; margin-top: 16px; }
-.rel-grid.main { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 44px; }
-.rel-grid.more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rel-grid.main { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 44px; }
+.rel-grid.more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 860px) { .rel-grid.more { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { .rel-grid.main { grid-template-columns: 1fr; } }
+@media (max-width: 920px) { .rel-grid.main { grid-template-columns: 1fr; } }
 .rel-card .card-in { display: flex; flex-direction: column; padding: 24px 24px 26px; }
 .rel-grid.more .rel-card .card-in { padding: 20px 20px 22px; }
 .rel-head { display: flex; align-items: center; gap: 12px; }
@@ -858,6 +858,9 @@ a.platform:focus-visible { outline: none; background: rgba(60, 6, 16, 0.95); box
 .rel-actions .link-hud, .ver-links .link-hud, .rel-foot .link-hud { font-size: 11px; }
 
 /* Versions: a release opens to its files, their SHA-256s and what's new. */
+.rel-filter { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; color: var(--muted); }
+.rel-filter select { padding: 7px 12px; font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--steel); }
+.rel-filter[hidden], .ver[hidden] { display: none; }
 .versions { display: grid; gap: 10px; max-width: 920px; }
 .ver { --c: 10px; --edge: linear-gradient(135deg, rgba(255, 46, 62, 0.4), rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0.12)); --fill: #080707; }
 .ver:has(> details[open]) { --edge: var(--lit-edge); }

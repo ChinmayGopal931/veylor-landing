@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ config.site_name }} · Testnet guide</title>
+  <meta name="description" content="{{ config.site_description }}">
+  <meta name="theme-color" content="#111113">
+  <link rel="canonical" href="{{ page.canonical_url }}">
+  <link rel="icon" href="https://veylor.cash/icon.png">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="Full guide for agents">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to guide</a>
+  <header><div class="bar">
+    <a class="brand" href="https://veylor.cash/" aria-label="Veylor home"><svg viewBox="-1 -1 85 16" aria-hidden="true"><path d="M0 0L4 14L6 14L10 0M24.5 0L14.5 0L14.5 14L24.5 14M17.1 7L23 7M29 0L34 7L39 0M34 7L34 14M43.5 0L43.5 14L53.5 14M61 0L68 0L68 11L65 14L58 14L58 3ZM72.5 14L72.5 0L80 0L82.5 2.5L82.5 4.5L80 7L72.5 7M79 7L82.5 10.5L82.5 14"/></svg></a><span class="divider">/</span> Developer docs
+    <a class="releases" href="https://veylor.cash/releases/">Wallet releases ↗</a>
+  </div></header>
+  <div class="layout">
+    <aside><nav aria-label="Guide sections">
+      <details id="sections" open><summary class="label">In this guide</summary>
+      <div class="section-links">
+{% for heading in page.toc %}{% for section in heading.children %}
+      <a href="{{ section.url }}">{{ section.title }}</a>
+{% endfor %}{% endfor %}
+      </div></details>
+      <div class="agent-tools"><button id="copy-guide" type="button" hidden>Copy guide for agent</button>
+        <a href="llms.txt">Read as Markdown ↗</a></div>
+    </nav></aside>
+    <main id="guide">
+      <p class="network"><i aria-hidden="true"></i>Zcash testnet <span aria-hidden="true">→</span> Ethereum Sepolia</p>
+      {{ page.content }}
+    </main>
+  </div>
+  <script src="guide.js" defer></script>
+</body>
+</html>
