@@ -31,4 +31,4 @@ Check that the answer identifies **TAZ**, **Sepolia tUSD** and the quote expiry.
 
 ## Move from a quote to an integration
 
-Decide whether the user wants a Railgun payout or regular tokens at a public address before requesting an executable quote. Have the wallet verify the escrow itself, enforce the user’s fee and spend limits, and persist state before broadcasting each payment. A funded run requires authorization to spend test assets. Keep seed phrases and signing keys in the local wallet, outside prompts and API requests. [API reference](../api.md) · [Recovery after an interruption](../bridge/recovery.md)
+Decide whether the user wants a Railgun payout or tokens at a public Ethereum address before requesting an executable quote. Have the wallet verify the escrow itself, enforce the user’s fee and spend limits, and persist state before broadcasting each payment. A funded run requires authorization to spend test assets. Keep seed phrases and signing keys in the local wallet, outside prompts and API requests. [API reference](../api.md) · [Recovery after an interruption](../bridge/recovery.md)

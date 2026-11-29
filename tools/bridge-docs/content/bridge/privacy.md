@@ -1,16 +1,12 @@
 # What stays private?
 
-A Veylor swap touches two chains. The ZEC stays in Zcash’s shielded pool. Ethereum records the escrow and the token movements into or out of Railgun. The privacy of the final payment depends on its destination.
+The Zcash side of a Veylor swap stays shielded from deposit to settlement or recovery. The Ethereum side settles in unshielded USDC. Anyone can see how much USDC the escrow holds and when it moves. Railgun keeps the balances and transfers inside its pool private.
 
-| Activity | What an observer can see |
+| Activity | Who can see what |
 | --- | --- |
-| Shielded ZEC deposit | The public Zcash chain records a shielded transaction. The maker has viewing information for the joint address so it can confirm that the agreed ZEC arrived. |
-| Ethereum escrow | The swap contract, token, escrow amount, timing and claim or refund activity are public. |
-| USDC into Railgun | The transfer into the pool is public. Inside Railgun, your private balance and transfers between `0zk` addresses are shielded. |
-| Public USDC payout or withdrawal | Ethereum records the destination `0x` address and amount. For a direct public bridge payout the signing account also appears on-chain. |
+| Shielded ZEC deposit | The public chain records a shielded transaction. The maker can view the joint address and verify the deposit amount. |
+| Ethereum escrow | Anyone can see the token, amount, timing and whether the swap was claimed or refunded. |
+| Railgun payout | Anyone can see USDC enter Railgun. The recipient’s `0zk` address and balance stay private. |
+| Direct USDC payout or withdrawal | Anyone can see the receiving Ethereum address and amount. A direct bridge payout also identifies the signing Ethereum account. |
 
-## What self-custody covers
-
-Your recovery phrase controls your wallet. The maker can verify a joint ZEC deposit and the relayer can submit the actions you sign. Neither needs your long-term spending keys. The swap still depends on timely chain confirmations and on the wallet following its claim or refund window.
-
-Public amounts and timing can allow an observer to correlate activity. Choosing a shielded payout changes what is visible after settlement. It cannot erase the Ethereum escrow history. [Wallet privacy policy](https://veylor.cash/privacy/) · [How atomic swaps work](../protocol.md)
+Veylor signs each swap with a fresh Ethereum key, so successive swaps have different signing addresses. The maker still sees its quotes and the relayer sees the requests it handles. Public amounts and timing can help observers link the escrow to activity outside the pools. [Wallet privacy](../concepts/privacy.md) · [Veylor privacy policy](https://veylor.cash/privacy/)

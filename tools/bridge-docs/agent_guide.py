@@ -14,7 +14,8 @@ def on_post_build(*, config):
     urls = {page.file.src_uri: page.canonical_url for page in pages}
     guide = [
         "# Veylor documentation for agents",
-        "Veylor is a self-custodial Zcash and Railgun wallet with an atomic bridge. "
+        "Veylor is a self-custodial wallet for shielded ZEC and shielded USDC. "
+        "Its atomic bridge keeps ZEC shielded and settles USDC in public escrow on Ethereum. "
         "Use https://api-testnet.veylor.cash for public API integrations. "
         "The wallet runs a capped mainnet beta. The public mainnet API is coming soon.",
         "## Contents\n\n" + "\n".join(

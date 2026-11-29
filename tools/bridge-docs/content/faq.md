@@ -1,5 +1,11 @@
 # Common questions
 
+## How does Veylor’s bridge compare with NEAR Intents?
+
+NEAR Intents supports many assets and chains. Its Zcash route uses transparent addresses. If you pay from shielded ZEC, the transfer to the deposit address exposes that address and the amount on Zcash. In the other direction, NEAR Intents pays ZEC to a transparent address. [NEAR Intents supported addresses](https://docs.near-intents.org/resources/chain-support)
+
+Veylor’s **Bridge** is specifically for shielded ZEC and 0zkUSDC. It spends and receives ZEC inside the shielded pool, so the Zcash chain keeps the addresses and amount private in both directions. The USDC leg settles in public escrow on Ethereum, where the amount and timing are visible. [Bridge privacy](bridge/privacy.md) · [Compare the swap routes](https://veylor.cash/how-it-works/#compare)
+
 ## Which address should I share for USDC?
 
 For payment from an exchange or Ethereum wallet, open **Receive → USDC** and share the displayed Ethereum deposit address. For payment from another Railgun wallet, open **Receive → 0zkUSDC** and share the `0zk` address. Tell the sender which network you expect. [Receiving addresses](wallet/transfers.md#choose-a-receiving-address)
@@ -22,4 +28,4 @@ Yes. An agent can check the testnet deployment and request a disposable quote be
 
 ## Where can I ask for help?
 
-Email Veylor for support, or find the community on Telegram and X. For a wallet problem, include your platform, app version and the step where it stopped. Keep your recovery phrase and signing keys private. [Email Veylor](mailto:hello@veylor.cash) · [Telegram](https://t.me/veylorwallet) · [X](https://x.com/veylorwallet)
+Contact Veylor for help with a wallet, swap or download. Include your platform, app version and the last step you completed. [Contact Veylor](contact.md)

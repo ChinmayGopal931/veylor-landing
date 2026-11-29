@@ -106,4 +106,4 @@ An offline check uses the trust information you brought with you. Refresh the ro
 
 ## If a check fails
 
-Leave the file unopened. Confirm the filename, architecture and release tag, then download a fresh copy from the official release. If the hash, build verification or APK certificate still differs, report the platform, version, filename and failed check to Veylor. Keep your recovery phrase private. [Contact Veylor](https://veylor.cash/#support)
+Leave the file unopened. Confirm the filename, architecture and release tag, then download a fresh copy from the official release. If the hash, build verification or APK certificate still differs, report the platform, version, filename and failed check to Veylor. Keep your recovery phrase private. [Contact Veylor](../contact.md)

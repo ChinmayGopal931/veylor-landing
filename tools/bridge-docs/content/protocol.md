@@ -1,52 +1,43 @@
-# How the shielded bridge works
+# How atomic swaps work
 
-Veylor lets you exchange shielded ZEC on Zcash for USDC on Ethereum and swap back. The wallet calls USDC held in Railgun **0zkUSDC**. You can receive it at your own Railgun `0zk` address, send it to another Railgun wallet, or withdraw regular USDC to an Ethereum address. On testnet the two assets are **TAZ** on Zcash testnet and **tUSD** on Ethereum Sepolia. Both are test assets. [Veylor wallet](https://veylor.cash/)
+Veylor’s bridge exchanges shielded ZEC on Zcash for USDC held in Railgun on Ethereum (0zkUSDC), in either direction. The **maker** quotes a price and supplies the asset you want. [Shielded ZEC and 0zkUSDC](concepts/index.md)
 
-## Watch a forward swap
+## What makes the swap atomic?
 
-Follow a shielded ZEC-to-0zkUSDC swap. Before escrow opens, the maker may quote a separate, nonrefundable opening fee to cover Ethereum gas and discourage abandoned swaps. The four steps below follow the **swap deposit** after that fee decision.
+An Ethereum contract holds the USDC in escrow. On Zcash, your wallet and the maker each generate a secret key share. They prove they know their shares and combine the public keys to derive a fresh shielded address. Spending its ZEC takes both secrets.
 
-[Open the interactive swap walkthrough](https://veylor.cash/how-it-works/#how)
-
-- **It settles.** The maker locks USDC. Your wallet verifies the lock, then sends ZEC to the joint address. Your claim reveals your key share. The relayer shields the net payout into Railgun, and the maker uses both shares to spend the ZEC.
-- **It stalls.** If the maker cancels an unready swap or refunds during its allowed window, reclaiming the USDC reveals its share. Your wallet combines both shares to recover deposited ZEC, less the Zcash sweep fee. An opening fee already paid stays with the maker. [Prices and fees](bridge/fees.md) · [Claim and refund windows](bridge/recovery.md)
-
-## Where the funds and keys live
-
-The **maker** quotes an exchange rate and supplies the asset you want to receive. Each swap uses a public Ethereum contract to hold the tokens under agreed terms. On Zcash, the ZEC moves to a fresh shielded Orchard address. Its spending key has two shares. Your wallet holds one, the maker holds the other, and spending from this joint address requires both.
-
-Your wallet chooses a secret share `z` and the maker chooses `e`. They exchange public points `Z = z·G` and `E = e·G` on the Pallas curve and prove they know the corresponding secrets. Adding the public points gives `E + Z = (e + z)·G`. This lets both derive the joint address while neither can spend its ZEC alone.
-
-The contract can verify a revealed share against its public counterpart. To claim the tokens, one side reveals the share the other side needs to spend the ZEC. On refund, whoever supplied the tokens reveals their share so the original ZEC sender can recover the deposit. This is what makes the exchange **atomic** across two chains. The transactions still happen at different times, and the wallet follows them through to the final payout or refund. [Protocol overview](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/README.md)
-
-Your wallet keeps its recovery phrase and long-term spending keys locally. The maker can view the joint Zcash account to verify payment. A **relayer** submits signed actions on Ethereum, so a relayed payout can reach your private balance even if you hold no ETH. Railgun shields balances and transfers inside its pool. The Ethereum escrow amount, its timing, and token movements into or out of Railgun are public. The services you contact also see the requests they handle. [Wallet privacy policy](https://veylor.cash/privacy/)
-
-The current mainnet wallet beta uses one maker. The protocol assumes the maker and relayer act independently. The maker can observe the joint deposit, and the relayer handles the claim it is authorized to submit. Users depend on timely confirmation and must follow the applicable claim or refund window. [Deadlines and refunds](bridge/recovery.md)
+Claiming the USDC reveals the share the other party needs to collect the ZEC. Refunding the USDC reveals the share the original ZEC sender needs to recover it. The contract checks each revealed share against its public key on the Pallas curve and accepts only one outcome. That ties settlement of both assets to the same reveal, which makes the swap **atomic**. The final transfer into your wallet can confirm later. [Protocol source on GitHub](https://github.com/ChinmayGopal931/zecSwap) · [Veylor’s protocol walkthrough on the Zcash forum](https://forum.zcashcommunity.com/t/veylor-a-new-zcash-wallet-with-a-shielded-atomic-bridge/59040)
 
 ## From shielded ZEC to 0zkUSDC
 
-The Veylor wallet uses this route for swaps. For regular USDC, you can withdraw from your resulting Railgun balance to an Ethereum address. A client integrating the protocol can also choose a public payout when requesting the quote.
+1. The maker quotes the swap and may charge a separate, nonrefundable opening fee. Once the maker locks the USDC, your wallet checks the amount, deadlines and Railgun payout note against the quote. Only then does it send ZEC to the joint address. [Prices and fees](bridge/fees.md)
+2. Once the ZEC confirms, the maker marks the swap **ready** and gives up its right to cancel early. Your claim reveals your share, giving the maker access to the ZEC.
+3. A **relayer** submits the Ethereum payout. The contract sends USDC to the Railgun note your wallet chose, less the relayer fee you authorized.
 
-1. **Get a quote.** The wallet creates a fresh Railgun payout note so only its keys can spend the tokens it receives. The maker quotes a ZEC deposit and a gross token amount and proves it knows its share. The wallet checks the network, contract, token and proof. If the quote asks for an open fee, the wallet checks and pays it before accepting.
-2. **Open and check the escrow.** The wallet accepts with proof of its own share. The maker locks the quoted tokens on Ethereum. Before sending the ZEC deposit, the wallet reads the confirmed contract state itself. It checks the amount, parties, public shares, deadlines and commitment to its chosen payout note.
-3. **Deposit the ZEC.** The wallet sends the quoted amount to the joint shielded address. After the deposit confirms on Zcash, the maker marks the swap **ready** on Ethereum. This gives up its right to cancel early.
-4. **Claim and receive.** In the claim window the relayer submits the wallet’s claim, revealing its per-swap share. The maker can now combine both shares and move the ZEC to its own shielded wallet. A separate payout sends the tokens through the swap’s vault into the committed Railgun note, after deducting the authorized relayer fee. The wallet can follow the payout even if the claim has already settled. [Forward wallet client](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-client/src/user.rs)
+## Watch a forward swap
 
-## Direct payout in regular USDC
+Choose the settlement or refund path to follow the same deposit through both chains.
 
-A forward swap can pay regular USDC directly to the Ethereum account that signs the claim and withdrawal. The client quotes using that account’s `0x` address and omits `payoutNote`. It checks that the escrow matches the quote before sending ZEC. When the claim settles, the contract credits the account. The client then withdraws the tokens to that account. The address and amount are public. The account needs ETH for gas on both transactions. This route skips Railgun shielding and the relayer fee. [Reference client for account payouts](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/crates/zecswap-client/src/user.rs#L267-L292)
+[Open the interactive swap walkthrough](https://veylor.cash/how-it-works/#how)
 
 ## From 0zkUSDC to shielded ZEC
 
-1. **Quote and prepare to receive.** The maker quotes the ZEC it will send for a specific token amount. The wallet checks the deployment, maker proof, amounts, funding deadline, settlement deadlines and its Railgun refund note. It accepts the quote and starts watching the joint Zcash account before funding.
-2. **Authorize funding.** The first authorization moves tokens from the wallet’s Railgun balance into the Ethereum escrow. Unshielding and opening the agreed escrow succeed together. The maker independently verifies the funded contract and waits for confirmations before sending ZEC to the joint address.
-3. **Check the ZEC and authorize settlement.** The wallet scans Zcash until the **full quoted deposit is confirmed and spendable** in the joint account. A maker status message or transaction ID alone is insufficient. Only then does the wallet give its second authorization, **ready**, through the relayer. It must land before the ready deadline.
-4. **Collect the ZEC.** After ready confirms, the maker claims the tokens before the claim deadline and reveals its per-swap share. The wallet verifies the revealed share on Ethereum, combines it with its own and moves the ZEC into a fresh shielded address it alone controls. This final Zcash transaction is called a **sweep**. Its fee comes out of the gross ZEC deposited by the maker. [Reverse protocol](https://github.com/ChinmayGopal931/zecSwap/blob/2470b7cf535185e837bfe5af5e641ea2c964a23f/docs/reverse-flow.md)
+1. You authorize funding. Your wallet moves USDC out of Railgun and into the agreed escrow in one Ethereum transaction. The maker checks the escrow and sends ZEC to the joint address.
+2. Your wallet scans Zcash until the **full quoted deposit is confirmed and spendable**. Only then can you authorize settlement. Until you do, the maker has no claim on your USDC.
+3. The maker claims the USDC and reveals its share. Your wallet combines the two shares and moves the ZEC to a fresh shielded address you control. This final transfer pays a Zcash network fee. [Wallet swap guide](wallet/swaps.md)
 
-## Reading the price and fees
+## How claims and refunds avoid a race
 
-The quote specifies the deposit and the gross token payout. A forward opening fee, when quoted, is paid separately in ZEC. A relayer fee comes out of a shielded payout. [Compare the costs of each route](bridge/fees.md)
+Ethereum block time and the swap’s state determine which side may reveal a share. Claim and refund windows never overlap. Your wallet checks the latest block before it submits a reveal. On mainnet, services send reveals privately to keep shares out of the public mempool while a transaction is pending. [Deadlines and refunds](bridge/recovery.md)
 
-## Deadlines, refunds and interrupted swaps
+## When you rely on a service
 
-The contract uses separate windows for claiming and refunding. Which party can act depends on the swap direction, current state and Ethereum block time. [Find the recovery path for your swap](bridge/recovery.md)
+The escrow is **trustless** with respect to the maker. Your wallet can check the locked funds on-chain, and the contract enforces the agreed claim and refund terms. The mainnet beta relies on one maker for quotes and liquidity. The protocol assumes the relayer acts independently of that maker. [Deployed bridge contracts](networks.md#bridge-contracts)
+
+For ZEC to 0zkUSDC, **Let the relayer claim for me** is on by default. After the maker’s ready transaction confirms, the wallet gives the relayer your share so it can claim while you’re offline. You trust it to submit in time. If it holds your share through a maker refund, it can gain access to the deposited ZEC. Turning this setting off keeps the share with your wallet until it submits its claim.
+
+<a id="direct-payout-in-regular-usdc"></a>
+
+## Direct USDC payout
+
+A bridge API client can request a public payout to its signing Ethereum account by omitting `payoutNote`. The account pays ETH to claim and withdraw the USDC. The address and amount are public. In Veylor, the bridge pays 0zkUSDC into Railgun, where you can choose **Withdraw** to send USDC to an Ethereum address. [Receive, send and withdraw](wallet/transfers.md)

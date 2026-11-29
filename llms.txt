@@ -1,15 +1,15 @@
 # Veylor
 
-> Veylor is a self-custodial, open-source wallet for shielded ZEC (Zcash) and 0zkUSDC (USDC shielded in Railgun on Ethereum), with an atomic, trustless bridge between the two built in.
+> Veylor is a self-custodial wallet for shielded ZEC and shielded USDC. Its atomic bridge lets you move into or out of ZEC while the Zcash side of the swap stays shielded.
 
 ## Facts
 
 - Platforms: Android (Google Play, or a direct APK), Windows and Linux. iPhone is a TestFlight beta. Mac is coming.
-- Custody: self-custodial. There is no account. One recovery phrase restores both ZEC and 0zkUSDC, and it stays in the device's secure storage.
+- For software accounts, Veylor derives the Railgun wallet from the Zcash seed and account index using BIP-85. Restore with the original phrase, any BIP-39 passphrase and the same account index. Unfinished swaps also depend on local wallet data.
 - ZEC is held in Zcash's own shielded pool.
-- 0zkUSDC is USDC shielded in Railgun, a non-custodial privacy system on Ethereum, at the wallet's own 0zk address. A USDC deposit is public on Ethereum until it shields, and so is a withdrawal. Between 0zk addresses, nothing is.
-- The bridge swaps shielded ZEC and 0zkUSDC with no custodian. It locks the USDC in a public Ethereum contract first, the ZEC goes to a fresh shielded address whose key is split between the user and the bridge, and a swap that stalls ends in a refund. The ZEC never leaves the shielded pool.
-- The wallet accepts ordinary USDC at its Ethereum deposit address and 0zkUSDC at its Railgun address. Wallet swaps pay into Railgun, where Withdraw sends regular USDC to a public Ethereum address. The bridge API also supports a direct public payout to the signing account.
+- 0zkUSDC is USDC held in Railgun’s shielded pool. USDC deposits and withdrawals are public. For payments between Railgun addresses, the addresses and amount stay private.
+- The swap contract holds unshielded USDC in public escrow on Ethereum. The USDC amount and timing are public. A joint shielded address holds the ZEC. A claim or refund reveals the key share the other party needs to collect its ZEC. Forward swaps with delegated claims rely on the relayer to submit on time.
+- The wallet receives USDC at an Ethereum deposit address and 0zkUSDC at a Railgun address. Withdraw sends USDC to an Ethereum address. API clients can also request a direct public payout to the signing account.
 - Status: the wallet bridge is in beta on mainnet with real funds. The public developer API is available on testnet. The public mainnet API is coming soon. Each swap is capped, the app uses a single bridge for now, and no audit is published.
 - Also in the wallet: Keystone and Ledger hardware wallets, Tor, private queries, coinholder voting, and English, Korean and Chinese.
 - Veylor is built on Vizor (https://vizor.cash/) and published by Zapp LLC. Contact: hello@veylor.cash.
@@ -17,6 +17,7 @@
 ## Pages
 
 - [Veylor](https://veylor.cash/): the wallet, 0zkUSDC, the bridge in brief, the FAQ and where to get the app.
+- [Core concepts](https://docs.veylor.cash/concepts/) explains where shielded ZEC and 0zkUSDC are held and which address to share for each.
 - [How the bridge works](https://veylor.cash/how-it-works/): a swap step by step, what happens if something goes wrong, and how it compares with NEAR Intents.
 - [Releases](https://veylor.cash/releases/): downloadable files, SHA-256 checksums, release commits and available GitHub build attestations.
 - [Verify a wallet download](https://docs.veylor.cash/security/release-verification/): platform checks, the Android signing fingerprint and offline verification.
@@ -26,12 +27,14 @@
 - [Testnet bridge API for agents](https://docs.veylor.cash/llm.txt): complete guide to quoting and swapping TAZ for Sepolia tUSD with the public gateway and local wallet CLI, and integrating the bridge into a wallet.
 - [Privacy policy](https://veylor.cash/privacy/): what the app keeps on the device and every network service it contacts.
 - [Support Veylor](https://veylor.cash/support-veylor/): the ZEC donation address.
+- [Contact](https://docs.veylor.cash/contact/) lists wallet support and community channels.
 
 ## Source
 
 - [The app](https://github.com/ChinmayGopal931/vizor-fork)
 - [The bridge](https://github.com/ChinmayGopal931/zecSwap): the protocol in full.
-- [The bridge's contract](https://etherscan.io/address/0xeB3A00bcB6c9fF626fE57a5dBbDCf01730e7898f), verified on Etherscan.
+- [Mainnet bridge contract](https://etherscan.io/address/0xeB3A00bcB6c9fF626fE57a5dBbDCf01730e7898f#code), with verified source on Etherscan.
+- [Sepolia bridge contract used by the public API](https://sepolia.etherscan.io/address/0x62ce626c5a30528b8ee33145d491785082a6cf8a#code), listed as unverified on Etherscan.
 
 ## Elsewhere
 

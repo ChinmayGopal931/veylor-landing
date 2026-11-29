@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trustless Zcash to Ethereum bridge: how it works · Veylor</title>
-<meta name="description" content="How Veylor swaps shielded ZEC for 0zkUSDC on Ethereum: an atomic swap with one key split in two, so every swap settles or refunds. Compared with NEAR Intents.">
+<meta name="description" content="How Veylor swaps shielded ZEC for 0zkUSDC on Ethereum: how key shares link settlement and refunds across both chains. Compared with NEAR Intents.">
 <meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="https://veylor.cash/how-it-works/">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Veylor">
 <meta property="og:title" content="How Veylor's shielded bridge works">
-<meta property="og:description" content="How Veylor swaps shielded ZEC and 0zkUSDC with one key split in two, so every swap settles or refunds.">
+<meta property="og:description" content="How Veylor swaps shielded ZEC and 0zkUSDC using key shares and separate claim and refund windows.">
 <meta property="og:url" content="https://veylor.cash/how-it-works/">
 <meta property="og:image" content="https://veylor.cash/art/og.png">
 <meta property="og:image:width" content="1200">
@@ -39,10 +39,10 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://veylor.cash/"},{"@type":"ListItem","position":2,"name":"How it works","item":"https://veylor.cash/how-it-works/"}]},
 {"@type":"FAQPage","@id":"https://veylor.cash/how-it-works/#what-if","url":"https://veylor.cash/how-it-works/#what-if","isPartOf":{"@type":"WebSite","@id":"https://veylor.cash/#website","url":"https://veylor.cash/","name":"Veylor"},"mainEntity":[
-{"@type":"Question","name":"What if the bridge goes down?","acceptedAnswer":{"@type":"Answer","text":"If you’ve already sent your ZEC, you claim the USDC without it."}},
-{"@type":"Question","name":"What if I send too little?","acceptedAnswer":{"@type":"Answer","text":"The bridge cancels, which reveals its half, and your ZEC comes back."}},
-{"@type":"Question","name":"What if my device is off for hours?","acceptedAnswer":{"@type":"Answer","text":"Once the bridge has confirmed, a relayer claims for you. Before that, the swap waits, then refunds."}},
-{"@type":"Question","name":"Do I need to trust the relayer?","acceptedAnswer":{"@type":"Answer","text":"No, it can’t redirect your USDC: the swap can only pay the Railgun note you chose. You do rely on it to send your claim on time."}},
+{"@type":"Question","name":"What if the bridge goes down?","acceptedAnswer":{"@type":"Answer","text":"If the maker goes offline after you deposit ZEC, your wallet can still claim the locked USDC during the contract’s claim window. Reopen Veylor to check your swap."}},
+{"@type":"Question","name":"What if I send too little?","acceptedAnswer":{"@type":"Answer","text":"The maker can cancel an unready swap. Cancellation reveals its key share, which your wallet uses to recover the deposited ZEC, less the Zcash network fee."}},
+{"@type":"Question","name":"What if my device is off for hours?","acceptedAnswer":{"@type":"Answer","text":"With relayer claims enabled, you can go offline once Veylor confirms the relayer has your claim. Reopen and unlock Veylor to resume an interrupted swap or collect a refund."}},
+{"@type":"Question","name":"Do I need to trust the relayer?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you let it hold your claim. The USDC payout is fixed, but a relayer that withholds your claim through a maker refund can gain access to the deposited ZEC. You can turn off “Let the relayer claim for me” before starting a swap."}},
 {"@type":"Question","name":"What if Railgun sends the payout back?","acceptedAnswer":{"@type":"Answer","text":"It returns to a vault only for that swap, and can be shielded again."}}
 ]}
 ]}
@@ -137,15 +137,15 @@
       <article class="card reveal"><div class="card-in">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H18V6L13 12L18 18V21H6V18L11 12L6 6Z M9.5 18H14.5"/></svg>
         <h3>One side at a time</h3>
-        <p>Deadlines give each side its own window, so no reveal can be raced.</p>
+        <p>The contract uses separate windows for claims and refunds. Only one can settle the swap.</p>
       </div></article>
     </div>
   </section>
 
   <section class="section" id="compare" aria-labelledby="compare-title">
     <p class="hud sec">How it compares</p>
-    <h2 class="title" id="compare-title">Designed to be trustless, unlike other bridges.</h2>
-    <p class="prose intro reveal">With NEAR Intents you unshield first, which shows your size and timing, then trust a third-party service to pay you. With Veylor your ZEC stays shielded, and you verify each step yourself.</p>
+    <h2 class="title" id="compare-title">How the two routes settle a ZEC swap.</h2>
+    <p class="prose intro reveal">NEAR Intents uses transparent Zcash addresses. Veylor keeps the ZEC side shielded and settles the USDC side in public escrow on Ethereum. The USDC amount and timing are visible during the swap.</p>
     <div class="routes">
       <div class="route route-public card reveal">
         <figure class="card-in">
@@ -194,6 +194,11 @@
               </dl>
               <span class="wire" aria-hidden="true"><span class="packet"></span></span>
             </li>
+            <li class="hop plate zone-public">
+              <span class="hop-zone">Public on Ethereum</span>
+              <span class="hop-name">USDC released from escrow</span>
+              <span class="wire" aria-hidden="true"></span>
+            </li>
             <li class="hop plate zone-shielded">
               <span class="hop-zone">Shielded in Railgun</span>
               <span class="hop-name has-logo"><span class="token-logo sm"><img src="/logos/usdc.webp" width="24" height="24" alt=""><img class="token-badge" src="/logos/railgun-badge.webp" width="12" height="12" alt=""></span>0zkUSDC in your Railgun note</span>
@@ -214,10 +219,10 @@
           </tr>
         </thead>
         <tbody role="rowgroup">
-          <tr role="row"><th scope="row" role="rowheader">Unshielding</th><td role="cell" class="c-near" data-label="NEAR Intents">Required: it takes <a href="https://docs.near-intents.org/resources/chain-support">transparent addresses only</a></td><td role="cell" class="c-veylor" data-label="Veylor's bridge">Never: your ZEC stays in the shielded pool</td></tr>
-          <tr role="row"><th scope="row" role="rowheader">Your ZEC size</th><td role="cell" class="c-near" data-label="NEAR Intents">Public on chain</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">Encrypted and hidden, and tied to no account of yours</td></tr>
-          <tr role="row"><th scope="row" role="rowheader">Timing analysis</th><td role="cell" class="c-near" data-label="NEAR Intents">Size and time can tie your ZEC to your payout</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">No public amount to match</td></tr>
-          <tr role="row"><th scope="row" role="rowheader">Trust</th><td role="cell" class="c-near" data-label="NEAR Intents">You're trusting a third-party service, and <a href="https://docs.near-intents.org/security-compliance/terms-of-service">its terms</a> don't promise a refund</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">We made the bridge trustless on purpose: the USDC is locked before you send. <a href="https://github.com/ChinmayGopal931/zecSwap#how-it-works">Read more here</a></td></tr>
+          <tr role="row"><th scope="row" role="rowheader">ZEC unshielding</th><td role="cell" class="c-near" data-label="NEAR Intents">Required: it takes <a href="https://docs.near-intents.org/resources/chain-support">transparent addresses only</a></td><td role="cell" class="c-veylor" data-label="Veylor's bridge">ZEC stays in the shielded pool</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Your ZEC size</th><td role="cell" class="c-near" data-label="NEAR Intents">Public on chain</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">The ZEC amount and shielded addresses stay private on Zcash</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Timing analysis</th><td role="cell" class="c-near" data-label="NEAR Intents">Size and time can tie your ZEC to your payout</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">The Ethereum escrow amount and timing can help observers correlate activity</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Trust</th><td role="cell" class="c-near" data-label="NEAR Intents">You're trusting a third-party service, and <a href="https://docs.near-intents.org/security-compliance/terms-of-service">its terms</a> don't promise a refund</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">Your wallet verifies the locked USDC before sending the ZEC deposit. <a href="https://docs.veylor.cash/protocol/#when-you-rely-on-a-service">When you rely on a relayer</a></td></tr>
           <tr role="row"><th scope="row" role="rowheader">Verifying</th><td role="cell" class="c-near" data-label="NEAR Intents">You wait on a status from its API</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">You check each step on Ethereum yourself</td></tr>
           <tr role="row"><th scope="row" role="rowheader">The contract</th><td role="cell" class="c-near" data-label="NEAR Intents"><a href="https://docs.near-intents.org/security-compliance/terms-of-service">Admin roles</a> may pause it, lock accounts or move balances</td><td role="cell" class="c-veylor" data-label="Veylor's bridge">No admin, and not upgradable. Open source, and <a href="https://etherscan.io/address/0xeB3A00bcB6c9fF626fE57a5dBbDCf01730e7898f#code">verified on Etherscan</a></td></tr>
         </tbody>
@@ -230,13 +235,13 @@
       <div>
         <p class="hud sec">What if</p>
         <h2 class="title" id="what-if-title">If something goes wrong.</h2>
-        <p class="prose reveal"><a href="https://github.com/ChinmayGopal931/zecSwap#how-it-works">The full protocol</a> · <a href="https://docs.veylor.cash/">Testnet bridge API for agents</a></p>
+        <p class="prose reveal"><a href="https://docs.veylor.cash/protocol/">Bridge protocol</a> · <a href="https://docs.veylor.cash/bridge/recovery/">Deadlines and refunds</a></p>
       </div>
       <div class="faq">
-        <details class="plate reveal"><summary>What if the bridge goes down?</summary><p>If you&rsquo;ve already sent your ZEC, you claim the USDC without it.</p></details>
-        <details class="plate reveal"><summary>What if I send too little?</summary><p>The bridge cancels, which reveals its half, and your ZEC comes back.</p></details>
-        <details class="plate reveal"><summary>What if my device is off for hours?</summary><p>Once the bridge has confirmed, a relayer claims for you. Before that, the swap waits, then refunds.</p></details>
-        <details class="plate reveal"><summary>Do I need to trust the relayer?</summary><p>No, it can&rsquo;t redirect your USDC: the swap can only pay the Railgun note you chose. You do rely on it to send your claim on time.</p></details>
+        <details class="plate reveal"><summary>What if the bridge goes down?</summary><p>If the maker goes offline after you deposit ZEC, your wallet can still claim the locked USDC during the contract’s claim window. Reopen Veylor to check your swap.</p></details>
+        <details class="plate reveal"><summary>What if I send too little?</summary><p>The maker can cancel an unready swap. Cancellation reveals its key share, which your wallet uses to recover the deposited ZEC, less the Zcash network fee.</p></details>
+        <details class="plate reveal"><summary>What if my device is off for hours?</summary><p>With relayer claims enabled, you can go offline once Veylor confirms the relayer has your claim. Reopen and unlock Veylor to resume an interrupted swap or collect a refund.</p></details>
+        <details class="plate reveal"><summary>Do I need to trust the relayer?</summary><p>Yes, if you let it hold your claim. The USDC payout is fixed, but a relayer that withholds your claim through a maker refund can gain access to the deposited ZEC. You can turn off “Let the relayer claim for me” before starting a swap.</p></details>
         <details class="plate reveal"><summary>What if Railgun sends the payout back?</summary><p>It returns to a vault only for that swap, and can be shielded again.</p></details>
       </div>
     </div>

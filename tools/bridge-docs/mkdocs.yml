@@ -1,16 +1,21 @@
 site_name: Veylor Docs
-site_description: Use the Veylor wallet, understand the shielded atomic bridge, and build with the testnet API.
+site_description: Hold shielded ZEC and USDC in self-custody, swap with Veylor’s atomic bridge, and integrate the bridge into your wallet.
 site_url: https://docs.veylor.cash/
 nav:
+  - What is Veylor?: index.md
   - Getting started:
-      - What is Veylor?: index.md
+      - Set up your wallet: wallet/index.md
       - Networks and availability: networks.md
       - Common questions: faq.md
+  - Core concepts:
+      - Shielded ZEC and 0zkUSDC: concepts/index.md
+      - How shielded payments work: concepts/privacy.md
+      - Keys, recovery and sync: concepts/recovery.md
   - Wallet:
-      - Set up your wallet: wallet/index.md
       - Shield and send ZEC: wallet/zcash.md
       - Receive, send and withdraw: wallet/transfers.md
-      - Make a swap: wallet/swaps.md
+      - Swap ZEC and 0zkUSDC: wallet/swaps.md
+      - Wallet source on GitHub: https://github.com/ChinmayGopal931/vizor-fork
   - Releases:
       - Downloads and release notes: releases.md
       - Verify a download: security/release-verification.md
@@ -19,11 +24,22 @@ nav:
       - What stays private?: bridge/privacy.md
       - Prices and fees: bridge/fees.md
       - Deadlines and refunds: bridge/recovery.md
+      - Bridge source on GitHub: https://github.com/ChinmayGopal931/zecSwap
   - Bridge API:
       - Testnet quickstart: quickstart.md
       - API reference: api.md
   - AI resources:
       - Using Veylor with agents: ai/index.md
+  - Contact: contact.md
+  - Support Veylor: support-veylor.md
+extra:
+  social:
+    - icon: simple/telegram
+      name: Veylor on Telegram
+      link: https://t.me/veylorwallet
+    - icon: simple/x
+      name: Veylor on X
+      link: https://x.com/veylorwallet
 docs_dir: content
 site_dir: site
 theme:

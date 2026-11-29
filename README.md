@@ -56,7 +56,7 @@ or without JavaScript, it simply stays lit.
 
 ## Names
 
-The site says 0zkUSDC (the shielded token) or USDC, never dollars or the app's
+The site says 0zkUSDC (USDC held in Railgun) or USDC, never dollars or the app's
 feature name. The releases generator renames it in the notes it takes from
 GitHub (`NAMES` in `tools/build-releases.py`).
 
@@ -103,7 +103,8 @@ still works and the sound stays on.
 one in its README's "Support Veylor" (and `kVizorDonationAddress` in the app),
 and the PNG is its `.github/assets/zcash-donation-qr.png` byte for byte, a QR
 code of `zcash:` and that address. When the address changes there, change
-both here, and decode the new QR code to check it before you push.
+both here, update the address in `tools/bridge-docs/content/support-veylor.md`,
+and decode the new QR code to check it before you push.
 
 ## The app's screens
 
@@ -191,9 +192,10 @@ Veylor release starts using a new service, add it there and change the
 
 [docs.veylor.cash](https://docs.veylor.cash/) hosts the testnet bridge guide and
 [wallet release verification](https://docs.veylor.cash/security/release-verification/).
-The Material for MkDocs site groups wallet, releases, bridge protocol, public API
-and AI guides under `tools/bridge-docs/content/`. Its navigation in `mkdocs.yml`
-also sets the chapter order of the single generated handbook at `/llm.txt`.
+The Material for MkDocs site groups core concepts, wallet guides, releases,
+bridge protocol, public API, AI guides and support under `tools/bridge-docs/content/`.
+Its navigation in `mkdocs.yml` also sets the chapter order of the single
+generated handbook at `/llm.txt`.
 Edit `tools/bridge-docs/content/security/release-verification.md` for wallet
 verification. Its worked examples name specific releases. Each newly generated
 releases page supplies the exact filename, workflow and tagged commit in the

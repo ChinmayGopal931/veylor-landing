@@ -36,12 +36,12 @@
 {"@type":"WebSite","@id":"https://veylor.cash/#website","url":"https://veylor.cash/","name":"Veylor","alternateName":"Veylor wallet","inLanguage":"en","publisher":{"@id":"https://veylor.cash/#organization"}},
 {"@type":"SoftwareApplication","@id":"https://veylor.cash/#app","name":"Veylor","description":"A self-custodial wallet for shielded ZEC and 0zkUSDC, with an atomic bridge between them built in.","url":"https://veylor.cash/","image":"https://veylor.cash/icon.png","applicationCategory":"FinanceApplication","operatingSystem":"Android, Windows, Linux, iOS (TestFlight beta)","downloadUrl":"https://veylor.cash/releases/","screenshot":["https://veylor.cash/art/app-desktop.webp","https://veylor.cash/art/app-phone.webp","https://veylor.cash/art/app-0zkusdc.webp"],"installUrl":"https://play.google.com/store/apps/details?id=com.veylor.app","inLanguage":["en","ko","zh-Hans"],"isBasedOn":{"@type":"SoftwareApplication","name":"Vizor","url":"https://vizor.cash/"},"publisher":{"@type":"Organization","name":"Zapp LLC"}},
 {"@type":"FAQPage","@id":"https://veylor.cash/#faq","url":"https://veylor.cash/#faq","isPartOf":{"@id":"https://veylor.cash/#website"},"about":{"@id":"https://veylor.cash/#app"},"mainEntity":[
-{"@type":"Question","name":"What is Veylor?","acceptedAnswer":{"@type":"Answer","text":"A self-custodial wallet for shielded ZEC and 0zkUSDC, with an atomic bridge between them built in. It’s built on <a href=\"https://vizor.cash/\">Vizor</a>."}},
+{"@type":"Question","name":"What is Veylor?","acceptedAnswer":{"@type":"Answer","text":"Veylor is a self-custodial wallet for shielded ZEC and shielded USDC. Its atomic bridge lets you move into or out of ZEC while your funds on Zcash stay shielded. <a href=\"https://docs.veylor.cash/\">Read the wallet guide</a>"}},
 {"@type":"Question","name":"Where does it run?","acceptedAnswer":{"@type":"Answer","text":"Android, from Google Play or as an APK, Windows and Linux, and in beta on iPhone. Mac is coming. Every download is on the <a href=\"https://veylor.cash/releases/\">releases page</a>."}},
 {"@type":"Question","name":"Can I bring my Zcash?","acceptedAnswer":{"@type":"Answer","text":"Yes. Import your recovery phrase, or send your ZEC to a new Veylor wallet."}},
-{"@type":"Question","name":"What is 0zkUSDC?","acceptedAnswer":{"@type":"Answer","text":"USDC shielded in Railgun, a non-custodial privacy system on Ethereum. Zero-knowledge proofs hide its balances and transfers."}},
+{"@type":"Question","name":"What is 0zkUSDC?","acceptedAnswer":{"@type":"Answer","text":"0zkUSDC is USDC held in Railgun’s shielded pool on Ethereum. Payments between Railgun addresses keep the sender, recipient and amount private. <a href=\"https://docs.railgun.org/wiki/learn/shielding-tokens\">How shielding works</a>"}},
 {"@type":"Question","name":"Why Railgun?","acceptedAnswer":{"@type":"Answer","text":"It shields USDC where USDC lives, on Ethereum, with no custodian. Anyone on Railgun can pay you, not only Veylor users."}},
-{"@type":"Question","name":"Why is the bridge a first?","acceptedAnswer":{"@type":"Answer","text":"Every other way out of Zcash unshields: a public address, an exact amount, an exact time. Here your ZEC never leaves the shielded pool. <a href=\"https://veylor.cash/how-it-works/#compare\">Compare them</a>"}},
+{"@type":"Question","name":"How does the bridge compare with NEAR Intents?","acceptedAnswer":{"@type":"Answer","text":"NEAR Intents uses transparent Zcash addresses. Veylor’s bridge keeps the ZEC side shielded in both directions. On Ethereum, the USDC escrow amount and timing are public. <a href=\"https://veylor.cash/how-it-works/#compare\">Compare the routes</a>"}},
 {"@type":"Question","name":"Has it been audited?","acceptedAnswer":{"@type":"Answer","text":"Not yet: no audit is published. Swaps run on mainnet with real funds, each one is capped, and the app uses a single bridge for now. Start small."}},
 {"@type":"Question","name":"Who holds my keys?","acceptedAnswer":{"@type":"Answer","text":"You do. There is no account, and nobody, including us, can recover your phrase."}}
 ]}
@@ -109,7 +109,7 @@
   <section class="section" id="wallet" aria-labelledby="wallet-title">
     <p class="hud sec">A new kind of wallet</p>
     <h2 class="title" id="wallet-title">Hold, send and swap ZEC and 0zkUSDC atomically.</h2>
-    <p class="prose reveal">Both live in one open-source wallet, backed by verifiable atomic swaps on Ethereum and Zcash.</p>
+    <p class="prose reveal">To reduce your exposure to ZEC’s price, swap part of your balance for shielded USDC. You can hold the USDC, pay another Railgun address privately, or swap back into shielded ZEC.</p>
     <ul class="ticks two reveal">
       <li><strong>Native shielded ZEC.</strong> Held in Zcash&rsquo;s own shielded pool, private by default.</li>
       <li><strong>0zkUSDC through Railgun.</strong> USDC shielded on Ethereum, at your own private 0zk address.</li>
@@ -223,14 +223,14 @@
   </section>
 
   <section class="section" id="trustless" aria-labelledby="trustless-title">
-    <p class="hud sec">Trustless at every step</p>
+    <p class="hud sec">The bridge</p>
     <h2 class="title" id="trustless-title">Verifiable at every step.</h2>
-    <p class="prose intro reveal">Don't trust the bridge, or us.</p>
+    <p class="prose intro reveal">Your wallet checks the escrow on Ethereum before it sends your ZEC deposit.</p>
     <div class="cards">
       <article class="card reveal"><div class="card-in">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.5H19.5V20.5H4.5Z M8 10.5V6.5L10 4.5H14L16 6.5V10.5 M12 14V17"/></svg>
-        <h3>The bridge locks first</h3>
-        <p>Before you send anything, the bridge locks the USDC in a public contract, its source <a href="https://github.com/ChinmayGopal931/zecSwap/blob/64917fc90175dc25a0f6d522f0481807d7fe78f2/contracts/src/ZecSwap.sol">open on GitHub</a>.</p>
+        <h3>The maker locks the USDC</h3>
+        <p>The contract holds the quoted USDC. A quote can also include a separate opening fee. <a href="https://docs.veylor.cash/networks/#bridge-contracts">See the deployed contracts</a>.</p>
       </div></article>
       <article class="card reveal"><div class="card-in">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9L5 6.5H8L10.5 9V12L8 14.5H5L2.5 12Z M10.5 10.5H12 M13.5 10.5H21.5 M18.5 10.5V13.5 M21.5 10.5V13"/></svg>
@@ -239,8 +239,8 @@
       </div></article>
       <article class="card reveal"><div class="card-in">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.5V16.5L16.5 19.5H7.5L4.5 16.5V7.5L7.5 4.5H15 M12.5 2L15 4.5L12.5 7"/></svg>
-        <h3>Every failure ends in a refund</h3>
-        <p>If a swap stalls, the bridge takes its USDC back, which hands your app the key to bring your ZEC home.</p>
+        <h3>How a refund returns your ZEC</h3>
+        <p>When the maker refunds its USDC, it reveals the key share your wallet needs to recover the deposited ZEC.</p>
       </div></article>
     </div>
     <div class="cta left reveal"><span class="btn-glow"><a class="btn" href="/how-it-works/">How it works</a></span><a class="link-hud" href="/how-it-works/#compare">Compare it with NEAR Intents</a></div>
@@ -327,12 +327,12 @@
         <p class="fine reveal">Never share your recovery phrase, keys or passcode, with us or anyone.</p>
       </div>
       <div class="faq">
-        <details class="plate reveal"><summary>What is Veylor?</summary><p>A self-custodial wallet for shielded ZEC and 0zkUSDC, with an atomic bridge between them built in. It&rsquo;s built on <a href="https://vizor.cash/">Vizor</a>.</p></details>
+        <details class="plate reveal"><summary>What is Veylor?</summary><p>Veylor is a self-custodial wallet for shielded ZEC and shielded USDC. Its atomic bridge lets you move into or out of ZEC while your funds on Zcash stay shielded. <a href="https://docs.veylor.cash/">Read the wallet guide</a></p></details>
         <details class="plate reveal"><summary>Where does it run?</summary><p>Android, from Google Play or as an APK, Windows and Linux, and in beta on iPhone. Mac is coming. Every download is on the <a href="/releases/">releases page</a>.</p></details>
         <details class="plate reveal"><summary>Can I bring my Zcash?</summary><p>Yes. Import your recovery phrase, or send your ZEC to a new Veylor wallet.</p></details>
-        <details class="plate reveal"><summary>What is 0zkUSDC?</summary><p>USDC shielded in Railgun, a non-custodial privacy system on Ethereum. Zero-knowledge proofs hide its balances and transfers.</p></details>
+        <details class="plate reveal"><summary>What is 0zkUSDC?</summary><p>0zkUSDC is USDC held in Railgun’s shielded pool on Ethereum. Payments between Railgun addresses keep the sender, recipient and amount private. <a href="https://docs.railgun.org/wiki/learn/shielding-tokens">How shielding works</a></p></details>
         <details class="plate reveal"><summary>Why Railgun?</summary><p>It shields USDC where USDC lives, on Ethereum, with no custodian. Anyone on Railgun can pay you, not only Veylor users.</p></details>
-        <details class="plate reveal"><summary>Why is the bridge a first?</summary><p>Every other way out of Zcash unshields: a public address, an exact amount, an exact time. Here your ZEC never leaves the shielded pool. <a href="/how-it-works/#compare">Compare them</a></p></details>
+        <details class="plate reveal"><summary>How does the bridge compare with NEAR Intents?</summary><p>NEAR Intents uses transparent Zcash addresses. Veylor’s bridge keeps the ZEC side shielded in both directions. On Ethereum, the USDC escrow amount and timing are public. <a href="/how-it-works/#compare">Compare the routes</a></p></details>
         <details class="plate reveal"><summary>Has it been audited?</summary><p>Not yet: no audit is published. Swaps run on mainnet with real funds, each one is capped, and the app uses a single bridge for now. Start small.</p></details>
         <details class="plate reveal"><summary>Who holds my keys?</summary><p>You do. There is no account, and nobody, including us, can recover your phrase.</p></details>
       </div>
