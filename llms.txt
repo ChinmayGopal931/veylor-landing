@@ -24,6 +24,7 @@
 - [Bridge protocol](https://docs.veylor.cash/protocol/): both directions, shielded balances, fees, settlement windows and recovery.
 - [Testnet quickstart](https://docs.veylor.cash/quickstart/): discover the deployment, preview a quote and run a forward swap.
 - [Using Veylor with agents](https://docs.veylor.cash/ai/): load the guide and try a quote-only prompt.
+- [API index for LLMs](https://docs.veylor.cash/llms.txt) links to the OpenAPI schema, endpoint Markdown and instructions for discovering the maker’s current swap limits.
 - [Testnet bridge API for agents](https://docs.veylor.cash/llm.txt): complete guide to quoting and swapping TAZ for Sepolia tUSD with the public gateway and local wallet CLI, and integrating the bridge into a wallet.
 - [Privacy policy](https://veylor.cash/privacy/): what the app keeps on the device and every network service it contacts.
 - [Support Veylor](https://veylor.cash/support-veylor/): the ZEC donation address.

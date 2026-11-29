@@ -14,7 +14,7 @@ Read the maker’s network, escrow contract and token. You can open this endpoin
 curl -fsS https://api-testnet.veylor.cash/maker/v1/info
 ```
 
-Each endpoint page shows its arguments, field types, success response and errors. To get a price without funding a wallet, start with a forward quote. [Request a forward quote](api/endpoints/quote-forward.md) · [Testnet quickstart](quickstart.md) · [Download OpenAPI](https://docs.veylor.cash/openapi.yaml)
+Maker info identifies the deployment. To check the price and whether the maker can fill your size, request a quote. On the public testnet, 5,000,000 units is 5 tUSD. An out-of-range request reports the maker’s current limits. Previewing a quote requires no wallet or funds. [Discover the current limits](quickstart.md#discover-the-current-swap-limits) · [Request a forward quote](api/endpoints/quote-forward.md) · [Download OpenAPI](https://docs.veylor.cash/openapi.yaml)
 
 ## Authentication and tickets
 
@@ -40,7 +40,7 @@ A *reverse swap* exchanges Railgun tUSD for shielded TAZ. Check that maker info 
 
 ### Spend the forward payout
 
-The round-trip example uses the forward wallet’s Railgun balance to fund a return swap. It includes the Rust client and local prover. [Run the testnet example](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip)
+The round-trip example uses the forward wallet’s Railgun balance to fund a return swap. Use the pinned Rust client and local prover with the sizes and spending caps in the current quickstart. [Testnet return commands](quickstart.md#use-the-payout-for-a-return-swap) · [Pinned example source](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip)
 
 1. **Wait for spendable tUSD.** Reopen the same Railgun account and match its `0zk` address to the forward payout. A confirmed payout may show `ShieldPending` during screening. Wait for `Spendable` before accepting a reverse quote. Budget for the escrow, `reverseFunding.fee` and Railgun’s unshield fee. [Railgun screening](concepts/screening.md) · [Sepolia balance reader](https://github.com/ChinmayGopal931/zecSwap/blob/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/crates/zecswap-railgun/engine/balance.cjs)
 2. **Prepare funding locally.** Reserve a fresh swap index, accept the quote and start watching for the Zcash deposit. Prove the token approval, signed escrow call, relayer fee and shielded change together in a Railgun V2 Relay Adapt transaction. Save the prepared transaction before submitting it. If the request times out, check escrow before retrying the same proof. [Funding request and fields](api/endpoints/fund-reverse.md) · [Wallet implementation](https://github.com/ChinmayGopal931/vizor-fork/blob/d2a6430e9cfac488dc685c4b13cd62a591908ad9/android/railgun-web/src/reverse.js)

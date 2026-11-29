@@ -1,0 +1,16 @@
+# Veylor bridge API
+
+> The public API exchanges Zcash testnet TAZ and Ethereum Sepolia tUSD. A quote preview requires no funding or signing. Public mainnet API access is coming soon.
+
+## Quotes and limits
+
+- [Testnet quickstart in Markdown](https://docs.veylor.cash/markdown/quickstart.md) gives runnable requests for a price and the maker’s current swap-size limits.
+- [Forward quote](https://docs.veylor.cash/markdown/api/endpoints/quote-forward.md) returns the gross token amount, Zcash deposit, expiry and any opening fee.
+- [Reverse quote](https://docs.veylor.cash/markdown/api/endpoints/quote-reverse.md) returns those amounts under `terms`, with separate funding and settlement deadlines.
+- [Prices and fees](https://docs.veylor.cash/markdown/bridge/fees.md) explains which fees affect the amount the recipient receives.
+
+## Full reference
+
+- [OpenAPI 3.1](https://docs.veylor.cash/openapi.yaml) defines paths, methods, request and response types, examples and error codes.
+- [Complete Markdown handbook](https://docs.veylor.cash/llm.txt) includes the wallet, both swap directions, recovery and the full API reference.
+- [Agent guide](https://docs.veylor.cash/markdown/ai/index.md) includes a quote-only prompt and the checks to make before funding a swap.

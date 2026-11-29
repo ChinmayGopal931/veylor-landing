@@ -2,6 +2,12 @@
 
 The quote gives two amounts. `depositZat` is the ZEC sent to the joint shielded address, in zatoshis (100,000,000 per ZEC). `amount` is the USDC locked on Ethereum, in base units (1,000,000 per USDC). On testnet, TAZ and tUSD use the same units.
 
+## Swap size limits
+
+Veylor is introducing a **5–50 USDC** range per mainnet bridge swap, in either direction. Both endpoints are inclusive. The limit applies to the **gross USDC amount in escrow**. For a ZEC-to-USDC swap, the amount you receive can be smaller after fees. For a USDC-to-ZEC swap, your wallet needs enough USDC to cover the escrow and funding fees. The ZEC equivalent moves with the quote.
+
+The public testnet maker currently quotes **5–50 tUSD**. Makers can change their limits. Before funding, request a fresh quote on the network you intend to use and check its amount, fees and expiry. [Discover the current testnet range](../quickstart.md#discover-the-current-swap-limits)
+
 ## What you pay on each route
 
 | Cost | ZEC to 0zkUSDC | 0zkUSDC to ZEC |
@@ -14,7 +20,7 @@ The quote gives two amounts. `depositZat` is the ZEC sent to the joint shielded 
 
 ## Read the net amount
 
-For a forward swap, add the ZEC deposit, any opening fee and the Zcash transaction fees to get the total spend. For example, a testnet quote for **1 tUSD** with a **0.1 tUSD** relayer fee sends **0.9 tUSD** into Railgun before its shield fee. [Preview a testnet quote](../quickstart.md#preview-a-quote)
+For a forward swap, add the ZEC deposit, any opening fee and the Zcash transaction fees to get the total spend. For example, a testnet quote for **5 tUSD** with a **0.1 tUSD** relayer fee sends **4.9 tUSD** into Railgun before its shield fee. [Preview a testnet quote](../quickstart.md#preview-a-quote)
 
 An API client using a direct public payout pays Ethereum gas from its signing account and skips the relayer and shielding fees. [Direct USDC payout](../protocol.md#direct-usdc-payout)
 

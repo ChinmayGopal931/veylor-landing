@@ -125,7 +125,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ForwardQuoteRequest'
             example:
-              units: 1000000
+              units: 5000000
               payout: '0x0000000000000000000000000000000000000001'
       responses:
         '200':
@@ -135,22 +135,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/ForwardQuote'
               example:
-                quoteId: '0xc23b099dfc1dcd33cdce8ba6ae5ef95cc0f93cdb2f2978b2d331e1d524a5c2c6'
+                quoteId: '0xa207a4067e7798fcd5fd9a711af5525904329914b56ab9f895e06bd50eb2595f'
                 maker: '0x2bac02b5032e9092493814c705f156b49e288922'
-                makerShare: '0x3c1fa8f04403fe16f3e8d3e5ed1416ef0b47df48e080d9987c43dab2075e47d9228603d1c4f138675b95e30610f7529453116e134664786a9fbdb3556dbbbe38'
-                makerProof: '0x1f596afec98fe35ed210223ac18953f6a40db59e51eec70ddd8c0163307bf7bb2603b327b228d425246c6347f78f75b8ca3b3e18991305fae8221504d6c4241e'
+                makerShare: '0x3eacf761db4497874deb6ce154a7427f9d1289311833cda4891269809bed010b001153dec672f6ccdf49345424a90afe319bfc6eb52c9c146613170be8e9cdd7'
+                makerProof: '0x14ef76a53a1ce9c2e39562f171d7bfbbebf77cc94d650f04f4d2eba344cb0807d2171b54c675cfae57256787bf27c6c6a681c8d3d3de9f6547b75603359eda3d'
                 chainId: 11155111
                 contract: '0x62ce626c5a30528b8ee33145d491785082a6cf8a'
                 token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
-                amount: '1000000'
-                depositZat: 158186
-                expiresAt: 1795993989
-                networkCost: '129867'
+                amount: '5000000'
+                depositZat: 696768
+                expiresAt: 1795996377
+                networkCost: '133969'
                 openFee:
                   zat: 20000
-                  address: utest1aqmefv584p6y0t96lurfhaepmk44hfyq2m7xvx73s7nqtns9f5f2k795zk5x2te5ntxg3myw5cs9x4uxd5rd4g808kx44dkgsqttfqhu
+                  address: 'utest1hly5nu0c9jq5gwrrthaflv3e2wvkh784ztf2u367uzddpjwytusuw30dx4r0thpyclr6es4tv376wvev4fgdx6ahz074lt2wegna2s7l'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/QuoteRejected'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
@@ -367,7 +367,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ReverseQuoteRequest'
             example:
-              units: 1000000
+              units: 5000000
               user: '0x0000000000000000000000000000000000000001'
               refundNote: '0x0000000000000000000000000000000000000000000000000000000000000001'
       responses:
@@ -379,24 +379,24 @@ paths:
                 $ref: '#/components/schemas/ReverseQuote'
               example:
                 terms:
-                  quoteId: '0xc24630c37a4a57a5f7cf50d53bc90d4e6e934c8741922e771023230e9996bb2f'
+                  quoteId: '0xaa63ba2be3598f3997b2bc3830c58671d0d21a12e63c7d46472b2872a1d4e4b1'
                   maker: '0x2bac02b5032e9092493814c705f156b49e288922'
-                  makerShare: '0x16eba3b9a2608ce0b260e93e17c83bb6e5b2278b2aba74760c20818c6d747fda1f6f847ee0bf1aff6a698c3522edac8aa019e7a1a31f3147ccea3b04da625172'
-                  makerProof: '0xf3ef0da5497c914a2de6b8754ae6a2fac67d6664bdf0fd7fe3962a1648dfb60b3a0f37f1d83b639e4d3722effc6a9dbee79821cae2de87051c902d8341d9023d'
+                  makerShare: '0x3271f5abbc13ec9178ebbd48a7294859dd5eb65e5e6e8e17c5a65a52d46764f81218c0fd2da89df2b55014fdb0e7853bdfef5c5e24aec0b8a1eb693515efb891'
+                  makerProof: '0xffbe9bfa5a66920679ea0a281c0f4d8b7bc92a7a996edef2171e38b9705cd129a2b916389294114554b67aa980c8d9250818c946b97a57bdd30e0d8a8058a119'
                   chainId: 11155111
                   contract: '0x62ce626c5a30528b8ee33145d491785082a6cf8a'
                   token: '0x64c4a5cb09fe0b706d4cf24dc0a45fff275d727c'
-                  amount: '1000000'
-                  depositZat: 119116
-                  expiresAt: 1795994189
-                  networkCost: '129963'
+                  amount: '5000000'
+                  depositZat: 647081
+                  expiresAt: 1795996378
+                  networkCost: '133969'
                 user: '0x0000000000000000000000000000000000000001'
                 refundNote: '0x0000000000000000000000000000000000000000000000000000000000000001'
-                fundingDeadline: 1795994784
-                readyDeadline: 1796001084
-                refundAfter: 1796004684
+                fundingDeadline: 1795996956
+                readyDeadline: 1796003256
+                refundAfter: 1796006856
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/QuoteRejected'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
@@ -788,6 +788,15 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+    QuoteRejected:
+      description: Malformed request or a quote the maker rejected. For an out-of-range size the maker reports its current inclusive bounds in units. Other rejections have different reasons.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: rejected
+            error: '1 units is outside the quotable range, 5000000 to 50000000'
     OpenFeeRequired:
       description: The maker is waiting for this quote’s opening fee. After paying, retry the same acceptance after
         Retry-After.
@@ -991,8 +1000,7 @@ components:
         units:
           $ref: '#/components/schemas/Uint32'
           minimum: 1
-          description: Number of the maker's token denominations to receive. The maker publishes a deployment-specific
-            cap.
+          description: Number of maker denominations to receive. On this testnet deployment 1000000 units is 1 tUSD. Request a quote to check the current size limits.
         payout:
           $ref: '#/components/schemas/EthereumAddress'
           not:
@@ -1167,7 +1175,7 @@ components:
         units:
           $ref: '#/components/schemas/Uint32'
           minimum: 1
-          description: Number of the maker's token denominations to escrow.
+          description: Number of maker denominations to escrow. Public testnet uses 1000000 units per tUSD and the same size limits as forward quotes.
         user:
           $ref: '#/components/schemas/EthereumAddress'
           description: Fresh Ethereum authorization address for this swap.
