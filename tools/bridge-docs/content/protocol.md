@@ -40,4 +40,4 @@ For ZEC to 0zkUSDC, **Let the relayer claim for me** is on by default. After the
 
 ## Direct USDC payout
 
-A bridge API client can request a public payout to its signing Ethereum account by omitting `payoutNote`. The account pays ETH to claim and withdraw the USDC. The address and amount are public. In Veylor, the bridge pays 0zkUSDC into Railgun, where you can choose **Withdraw** to send USDC to an Ethereum address. [Receive, send and withdraw](wallet/transfers.md)
+A bridge API client can request a public payout to its signing Ethereum account by omitting `payoutNote`. The direct-payout CLI uses this account to pay gas for `claim` and then `payoutTo` on the swap contract. The second transaction transfers the tokens to the account. The address and amount are public. In Veylor, the bridge pays 0zkUSDC into Railgun, where you can choose **Withdraw** to send USDC to an Ethereum address. [Receive, send and withdraw](wallet/transfers.md)

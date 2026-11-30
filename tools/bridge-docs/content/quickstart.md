@@ -16,7 +16,7 @@ Swap testnet ZEC (**TAZ**) for Sepolia **tUSD**, or swap back. Choose **USDC** f
 
     <a id="connect-to-testnet"></a>
 
-    **2. Connect to testnet.** Copy these settings into the same terminal. The maker and relayer should both report chain ID `11155111` and the swap contract below. The maker also reports the token address. [Maker info](https://api-testnet.veylor.cash/maker/v1/info) · [Relayer terms](https://api-testnet.veylor.cash/relayer/v1/terms) · [Network details](networks.md)
+    **2. Connect to testnet.** Copy these settings into the same terminal. Check both discovery responses before proceeding. The maker and relayer must report chain ID `11155111` and the swap contract below. The maker also reports the token address. [Maker info](https://api-testnet.veylor.cash/maker/v1/info) · [Relayer terms](https://api-testnet.veylor.cash/relayer/v1/terms) · [Network details](networks.md)
 
     ```bash title="Sepolia settings"
     export ZECSWAP_MAKER_URL=https://api-testnet.veylor.cash/maker
@@ -27,11 +27,24 @@ Swap testnet ZEC (**TAZ**) for Sepolia **tUSD**, or swap back. Choose **USDC** f
     export ZECSWAP_CLI_DIR="$HOME/.veylor/bridge-testnet"
     ```
 
+    With `curl` and `jq` installed, both checks below should print `true`. If either fails, stop and check the deployment before funding.
+
+    ```bash title="Verify the deployment"
+    curl -fsS "$ZECSWAP_MAKER_URL/v1/info" | jq -se --arg contract "$ZECSWAP_CONTRACT" --arg token "$ZECSWAP_TOKEN" '
+      length == 1 and (.[0] | .zcashNetwork == "testnet" and .chainId == 11155111 and
+      .contract == $contract and .token == $token and .contractKind == "windows" and
+      .minWindow == 1800 and .lateWindow == 3600 and .reverseEnabled == true)'
+    curl -fsS "$ZECSWAP_RELAYER_URL/v1/terms" | jq -se --arg contract "$ZECSWAP_CONTRACT" '
+      length == 1 and (.[0] | .chainId == 11155111 and .contract == $contract and
+      .contractKind == "windows" and .minWindow == 1800 and .lateWindow == 3600)'
+    ```
+
     <a id="fund-a-test-wallet"></a>
 
-    **3. Create your test wallet.** Use a wallet folder only your computer account can open. Run `init` once and back up that folder privately. Its seed controls both your Zcash and Railgun balances. If you already have a test wallet, set `ZECSWAP_CLI_DIR` to its folder and continue with `status`.
+    **3. Create your test wallet.** Create the wallet folder with owner-only access. Run `init` once and back up that folder privately. Its seed controls both your Zcash and Railgun balances. If you already have a test wallet, set `ZECSWAP_CLI_DIR` to its folder and continue with `status`.
 
     ```bash title="Create a wallet"
+    mkdir -p -m 700 "$ZECSWAP_CLI_DIR"
     ./target/debug/zecswap-cli --network testnet init
     ```
 
@@ -199,12 +212,15 @@ If a swap stops, keep its wallet folder and check the saved run before repeating
     {
       "amount": "5000000",
       "depositZat": 696768,
-      "openFee": { "zat": 20000 },
+      "openFee": {
+        "zat": 20000,
+        "address": "utest1hly5nu0c9jq5gwrrthaflv3e2wvkh784ztf2u367uzddpjwytusuw30dx4r0thpyclr6es4tv376wvev4fgdx6ahz074lt2wegna2s7l"
+      },
       "expiresAt": 1795996377
     }
     ```
 
-    In this example, the deposit is **0.00696768 TAZ** and the opening fee is **0.0002 TAZ**. Any `networkCost` is already in the price. A relayer fee of 0.1 tUSD leaves 4.9 tUSD to shield before Railgun’s fee. Check the live quote and fee expiry before spending. The CLI caps fees. For a hard cap on total TAZ or a minimum payout, validate the executable quote in your integration. [Quote fields](api/endpoints/quote-forward.md) · [Wallet integration](api.md)
+    This quote has expired. Pay an opening fee only to the address in your own fresh quote. In this example, the deposit is **0.00696768 TAZ** and the opening fee is **0.0002 TAZ**. Any `networkCost` is already in the price. A relayer fee of 0.1 tUSD leaves 4.9 tUSD to shield before Railgun’s fee. Check the live quote and fee expiry before spending. The CLI caps fees. For a hard cap on total TAZ or a minimum payout, validate the executable quote in your integration. [Quote fields](api/endpoints/quote-forward.md) · [Wallet integration](api.md)
 
 ??? example "Check the maker’s current swap limits"
 
@@ -218,4 +234,4 @@ If a swap stops, keep its wallet folder and check the saved run before repeating
       --data '{"units":1,"payout":"0x0000000000000000000000000000000000000001"}'
     ```
 
-    An observed HTTP `400` response was `{"code":"rejected","error":"1 units is outside the quotable range, 5000000 to 50000000"}`. That means **5–50 tUSD**, inclusive. Both directions share this size policy. An HTTP `200` quote has a price and expiry. HTTP `503 unavailable` means the maker cannot fill that size right now. [Forward quote](api/endpoints/quote-forward.md) · [Reverse quote](api/endpoints/quote-reverse.md)
+    An observed HTTP `400` response was `{"code":"rejected","error":"1 units is outside the quotable range, 5000000 to 50000000"}`. That means **5–50 tUSD**, inclusive. Both directions share this size policy. An HTTP `200` quote has a price and expiry. HTTP `503` can also mean stale prices, service throttling or a delayed watchtower. Read the error code and honor `Retry-After` when supplied. Size limits are reported in the human-readable message and can change. [Forward quote](api/endpoints/quote-forward.md) · [Reverse quote](api/endpoints/quote-reverse.md)

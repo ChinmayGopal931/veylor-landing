@@ -3,7 +3,7 @@ info:
   title: Veylor public testnet bridge API
   version: '1'
   description: Wallet integration on Zcash testnet and Ethereum Sepolia. POST bodies use JSON. Time fields use seconds;
-    token quantities use integer base units.
+    token quantities use integer base units. Public mainnet API access is coming soon.
 servers:
 - url: https://api-testnet.veylor.cash
 tags:
@@ -23,7 +23,7 @@ paths:
         '204':
           description: Recent successful watchtower pass. Empty response body.
         '503':
-          $ref: '#/components/responses/Unavailable'
+          $ref: '#/components/responses/MakerUnavailable'
         default:
           $ref: '#/components/responses/ServiceError'
   /maker/v1/info:
@@ -157,8 +157,10 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
-          $ref: '#/components/responses/Unavailable'
+          $ref: '#/components/responses/MakerUnavailable'
         default:
           $ref: '#/components/responses/ServiceError'
   /maker/v1/quote/{quoteId}/accept:
@@ -187,22 +189,24 @@ paths:
                 swapId: '0x0000000000000000000000000000000000000000000000000000000000000001'
                 t0: 1900000000
                 t1: 1900003600
-                ticket: example-swap-ticket
+                ticket: '0x0000000000000000000000000000000000000000000000000000000000000001.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
                 lateWindow: 3600
         '400':
           $ref: '#/components/responses/BadRequest'
         '402':
           $ref: '#/components/responses/OpenFeeRequired'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/UnknownQuote'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
-          $ref: '#/components/responses/Unavailable'
+          $ref: '#/components/responses/MakerUnavailable'
         default:
           $ref: '#/components/responses/ServiceError'
   /relayer/v1/claim:
@@ -235,6 +239,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -245,7 +251,7 @@ paths:
       - Forward swaps
       operationId: holdForwardClaim
       summary: Delegate a claim
-      description: Delegate a claim to the relayer. A held claim remains pending until its window opens.
+      description: Delegate only after the wallet verifies that the maker’s ready transaction is confirmed. The request discloses the user’s share. A held claim is queued. If the swap is already claimed, the relayer handles its payout.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -280,6 +286,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -290,7 +298,7 @@ paths:
       - Forward swaps
       operationId: payForward
       summary: Submit a payout
-      description: Deliver a claimed swap’s payout to its committed Railgun note.
+      description: Deliver a claimed swap’s payout to its committed Railgun note. The example uses the reference client’s offline test deployment and signature. Submit the payout built for your own swap.
       parameters:
       - $ref: '#/components/parameters/SwapTicket'
       requestBody:
@@ -299,6 +307,30 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RelayerPayout'
+            examples:
+              walletVector:
+                summary: Offline Rust test vector
+                value:
+                  swapId: '0x297f1ca9d44ff7136dbddb0720ecadc040229e22c03ad0f9e4c648212bfc7b66'
+                  terms:
+                    maker: '0x09ed1f966745be18c711c346242c0974dad7c3e5'
+                    token: '0x3333333333333333333333333333333333333333'
+                    amount: '150000000'
+                    makerKey: '0x187d300ebb59a5c9e7c9e61debd0b535a8a5cbbad4a5c46ac2a0597a06c13ee4329a369cf900745cdca87863f3f00de64d16e088bb1f5da341a2977547f9080a'
+                    userKey: '0x0b42629d5b3f787aba7ccde87574c13f6db6b8fccb7c5cfeb3f4e4081c756461311662156525fcaa692aeef5d2362c2a9ab2083cd6d968c618aec72617aa925a'
+                    user: '0x757de38c2d9880e44ab59827d1622403fbf88ff5'
+                    t0: 1790003600
+                    t1: 1790007200
+                    payoutNote: '0x5af6901ba7cb01f49785a29c4a2e57e31af3e53382ce3dd2e35678897515ffc1'
+                  note:
+                    npk: '0x1f80223263733ae7cb3047ae61b64ee8179674dbbd708cac8a7a8b15a222ba35'
+                    encryptedBundle:
+                    - '0xe9f4508256863b2559259a39333a65684a26d33e9ac0081841cc96ed3d26c2b2'
+                    - '0xc47d927ba9163144d7c83e28031820134fb3f943d073895b3e2521517419ee97'
+                    - '0x7d9d444c12bec55e6b3892ca92fd50c9ba2d7d0783f95545a2f15923f8474c0f'
+                    shieldKey: '0x02356776cb176876b31960b8ccbf0c0850a76e9a2ef49caa6631bca732d064b2'
+                  fee: '20000'
+                  signature: '0x883118048774977816784fb0f34f256a8344caaf134201e0acd9f0b5c1f8e6a3685df4aa58f4d1725f49fbaa106cc594ef0ffe4b8569550860a00ce5291bae5b1c'
       responses:
         '200':
           description: Success.
@@ -314,6 +346,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -348,6 +382,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -403,8 +439,10 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
-          $ref: '#/components/responses/Unavailable'
+          $ref: '#/components/responses/MakerUnavailable'
         default:
           $ref: '#/components/responses/ServiceError'
   /maker/v1/reverse/quote/{quoteId}/accept:
@@ -413,7 +451,7 @@ paths:
       - Reverse swaps
       operationId: acceptReverse
       summary: Accept a reverse quote
-      description: Accept the saved reverse quote. The response supplies the escrow deadlines and swap ticket.
+      description: Accept using terms.quoteId from the saved reverse quote. The receipt supplies swapId, t0, t1 and ticket. Reverse receipts omit lateWindow.
       parameters:
       - $ref: '#/components/parameters/QuoteId'
       requestBody:
@@ -429,23 +467,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForwardAccepted'
+                properties: {lateWindow: false}
               example:
                 swapId: '0x0000000000000000000000000000000000000000000000000000000000000001'
                 t0: 1900000000
                 t1: 1900003600
-                ticket: example-swap-ticket
+                ticket: '0x0000000000000000000000000000000000000000000000000000000000000001.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          $ref: '#/components/responses/UnknownQuote'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
-          $ref: '#/components/responses/Unavailable'
+          $ref: '#/components/responses/MakerUnavailable'
         default:
           $ref: '#/components/responses/ServiceError'
   /maker/v1/reverse/swaps/{swapId}:
@@ -471,16 +512,29 @@ paths:
                 readyDeadline: 1900000000
                 refundAfter: 1900003600
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: The swap ID in the URL cannot be decoded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+                properties:
+                  code: {const: invalidRequest}
+              example:
+                code: invalidRequest
+                error: 'Invalid URL: Cannot parse `swap_id` with value `invalid-id`: invalid string length'
         '404':
           description: The maker has no record of this swap ID.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+                properties:
+                  code: {const: unknownSwap}
               example:
                 code: unknownSwap
                 error: swap is unknown
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -515,6 +569,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -549,6 +605,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -583,6 +641,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -617,6 +677,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -651,6 +713,8 @@ paths:
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -678,13 +742,15 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/AlreadySpent'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -712,13 +778,15 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/DepositConflict'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -746,13 +814,15 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
-          $ref: '#/components/responses/Conflict'
+          $ref: '#/components/responses/DepositConflict'
         '413':
           $ref: '#/components/responses/BodyTooLarge'
         '415':
           $ref: '#/components/responses/WrongContentType'
         '422':
           $ref: '#/components/responses/InvalidFields'
+        '500':
+          $ref: '#/components/responses/Internal'
         '503':
           $ref: '#/components/responses/Unavailable'
         default:
@@ -763,7 +833,7 @@ components:
       name: quoteId
       in: path
       required: true
-      description: The quoteId returned for this direction.
+      description: Use quoteId from a forward quote or terms.quoteId from a reverse quote.
       schema:
         $ref: '#/components/schemas/Hex32'
     SwapId:
@@ -788,12 +858,16 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {enum: [invalidRequest, rejected]}
     QuoteRejected:
       description: Malformed request or a quote the maker rejected. For an out-of-range size the maker reports its current inclusive bounds in units. Other rejections have different reasons.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {enum: [invalidRequest, rejected]}
           example:
             code: rejected
             error: '1 units is outside the quotable range, 5000000 to 50000000'
@@ -804,63 +878,130 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {const: feeRequired}
           example:
             code: feeRequired
             error: the quote's open fee is not in a mined transaction yet; pay it, or accept again once it is
       headers:
         Retry-After:
-          description: Seconds to wait before retrying, when supplied.
+          required: true
+          description: Seconds to wait before posting the same acceptance again.
           schema:
             type: integer
             minimum: 0
-    NotFound:
-      description: Unknown quote, swap or route. An expired quote can be unknown.
+    UnknownQuote:
+      description: The maker cannot accept this quote ID. Check the direction and expiry.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {const: unknownQuote}
           example:
             code: unknownQuote
             error: quote is unknown, expired or already accepted
-    Conflict:
-      description: A conflicting or already spent authorization may have transaction hashes to reconcile.
+    DepositConflict:
+      description: This deposit address has a conflicting transaction or the authorization was used. Reconcile the returned hashes with the deposit contract.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/RelayerConflict'
+            properties:
+              code: {const: conflict}
+          example:
+            code: conflict
+            error: the authorization is used
+            transactions: []
+    AlreadySpent:
+      description: The proof spends notes that are already spent or used in a pending transaction. Reconcile their nullifiers on-chain.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RelayerConflict'
+            properties:
+              code: {const: alreadySpent}
+          example:
+            code: alreadySpent
+            error: these notes are already spent, or a transaction already sent spends them
+            transactions: []
     BodyTooLarge:
-      description: The request exceeds the service’s body limit.
+      description: The gateway returns HTML when its request-body limit is exceeded. A service-side size rejection returns JSON.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {const: invalidRequest}
+        text/html:
+          schema: {type: string}
     WrongContentType:
       description: 'Use Content-Type: application/json.'
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {const: invalidRequest}
+          example:
+            code: invalidRequest
+            error: 'Expected request with `Content-Type: application/json`'
     InvalidFields:
       description: The JSON fields or encoded values do not match the request type.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {const: invalidRequest}
     Unavailable:
       description: Temporarily unavailable, throttled, or waiting for a chain event. Respect Retry-After when present.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {const: unavailable}
+          example:
+            code: unavailable
+            error: swap service is temporarily unavailable
       headers:
         Retry-After:
           description: Seconds to wait before retrying, when supplied.
           schema:
             type: integer
             minimum: 0
-    ServiceError:
-      description: Other service error. Read code and error.
+    MakerUnavailable:
+      description: The maker cannot serve the request, its watchtower has not completed a recent pass, or the gateway is busy.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying, when supplied.
+          schema: {type: integer, minimum: 0}
       content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {enum: [unavailable, watchtowerUnavailable]}
+          example:
+            code: watchtowerUnavailable
+            error: watchtower has not completed a recent pass; try again later
+    Internal:
+      description: The service encountered an internal error. Check the chain before retrying a submitted operation.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+            properties:
+              code: {const: internal}
+          example: {code: internal, error: internal error}
+    ServiceError:
+      description: Other HTTP failure. Check the status and Content-Type before decoding the body.
+      content:
+        text/html:
+          schema: {type: string}
+        text/plain:
+          schema: {type: string}
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
@@ -885,10 +1026,10 @@ components:
       description: 64-byte value in hexadecimal.
     EthereumSignature:
       type: string
-      pattern: ^0x[0-9a-fA-F]{130}$
+      pattern: ^0x[0-9a-fA-F]{128}1[bBcC]$
       minLength: 132
       maxLength: 132
-      description: 65-byte Ethereum signature in hexadecimal.
+      description: 65 bytes in r, s, v order. Each of r and s occupies 32 bytes. Use a low-s signature and v of 27 or 28.
     HexData:
       type: string
       pattern: ^0x([0-9a-fA-F]{2})*$
@@ -935,7 +1076,7 @@ components:
       - conflict
     ErrorResponse:
       type: object
-      description: Structured service error.
+      description: Structured service error. Branch on the HTTP status and code. The error text can change.
       required:
       - code
       - error
@@ -1030,13 +1171,13 @@ components:
       properties:
         quoteId:
           $ref: '#/components/schemas/Hex32'
-          description: Identifier used in the acceptance URL.
+          description: Use this identifier in the acceptance URL. In a reverse quote it is nested under terms.
         maker:
           $ref: '#/components/schemas/EthereumAddress'
           description: Maker's Ethereum address.
         makerShare:
           $ref: '#/components/schemas/Hex64'
-          description: Maker's public Pallas share, encoded as two 32-byte affine coordinates.
+          description: Maker's public Pallas share, encoded as the big-endian x coordinate followed by the big-endian y coordinate (32 bytes each).
         makerProof:
           $ref: '#/components/schemas/Hex64'
           description: Proof that the maker knows its share.
@@ -1088,13 +1229,13 @@ components:
       properties:
         userShare:
           $ref: '#/components/schemas/Hex64'
-          description: User's public Pallas share, encoded as two 32-byte affine coordinates.
+          description: User's public Pallas share, encoded as the big-endian x coordinate followed by the big-endian y coordinate (32 bytes each).
         userProof:
           $ref: '#/components/schemas/Hex64'
           description: Proof of knowledge of the user's swap share.
         viewingKeys:
           $ref: '#/components/schemas/Hex64'
-          description: 64-byte Zcash viewing material for this joint account only.
+          description: Joint Orchard viewing material. Concatenate the 32-byte little-endian encodings of nk and rivk, in that order.
     ForwardAccepted:
       type: object
       description: Acceptance receipt. Persist the swap ID, deadlines and ticket before funding.
@@ -1118,11 +1259,10 @@ components:
           description: Length of the forward maker's refund window after t1, in seconds.
         ticket:
           type: string
-          description: Opaque credential for this swap. Supply it in the ZecSwap-Ticket header on protected relay
-            routes.
+          description: Opaque ticket for this swap. Send it unchanged in the ZecSwap-Ticket header on swap-specific relayer requests for their rate allowance.
     ForwardTerms:
       type: object
-      description: Exact escrow terms read back from the contract. The token and Zcash roles switch when the direction
+      description: Reconstruct these terms from the accepted swap and compare their hash with the contract. The token and Zcash roles switch when the direction
         reverses.
       additionalProperties: false
       required:
@@ -1165,7 +1305,7 @@ components:
           description: Committed forward shield-note hash. Zero for a forward account payout or reverse escrow.
     ReverseQuoteRequest:
       type: object
-      description: Request a quote to send escrow tokens from RAILGUN and receive Zcash.
+      description: Request a quote to fund escrow with public or shielded tokens and receive Zcash.
       additionalProperties: false
       required:
       - units
@@ -1178,10 +1318,12 @@ components:
           description: Number of maker denominations to escrow. Public testnet uses 1000000 units per tUSD and the same size limits as forward quotes.
         user:
           $ref: '#/components/schemas/EthereumAddress'
-          description: Fresh Ethereum authorization address for this swap.
+          not: {const: '0x0000000000000000000000000000000000000000'}
+          description: Nonzero Ethereum address that authorizes opening and readiness. The account funding escrow can be different.
         refundNote:
           $ref: '#/components/schemas/Hex32'
-          description: Hash committing to the RAILGUN note that will receive any token refund.
+          not: {const: '0x0000000000000000000000000000000000000000000000000000000000000000'}
+          description: Nonzero hash committing to the RAILGUN note that will receive any token refund.
     ReverseQuote:
       type: object
       description: Business terms for the reverse swap and the deadlines imposed by the escrow.
@@ -1195,8 +1337,8 @@ components:
       properties:
         terms:
           $ref: '#/components/schemas/ForwardQuote'
-          description: Maker quote fields. Here amount is the token input and depositZat is the maker's gross Zcash
-            deposit.
+          properties: {openFee: false}
+          description: amount is the token input and depositZat is the maker's gross Zcash deposit. Reverse quotes omit openFee.
         user:
           $ref: '#/components/schemas/EthereumAddress'
           description: User's swap authorization address.
@@ -1280,7 +1422,7 @@ components:
           description: Escrow terms the relayer checks against the on-chain hash.
         secret:
           $ref: '#/components/schemas/Hex32'
-          description: User's 32-byte swap share. Supply only after the client verifies that refund is safe.
+          description: User's secret scalar as 32 big-endian bytes. Supply only after the client verifies that refund is safe.
         payout:
           $ref: '#/components/schemas/RelayerPayout'
           description: Signed payout for the note committed at funding.
@@ -1406,7 +1548,7 @@ components:
           description: Minimum deposit in token base units.
         maxValidity:
           $ref: '#/components/schemas/Uint64'
-          description: Maximum number of seconds from now to validBefore.
+          description: Maximum number of seconds from now to validBefore on a deposit or deadline on a deposit rescue.
         maxGasPriceWei:
           $ref: '#/components/schemas/DecimalUint128'
           description: Maximum accepted gas price in wei per unit of gas.
@@ -1502,7 +1644,7 @@ components:
           description: Escrow terms the relayer checks against the on-chain hash.
         secret:
           $ref: '#/components/schemas/Hex32'
-          description: User's 32-byte swap share. Supply only when the reference client's checks allow its release.
+          description: User's secret scalar as 32 big-endian bytes. Supply only when the reference client's checks allow its release.
         payout:
           $ref: '#/components/schemas/RelayerPayout'
           description: Signed payout bound to this swap.
@@ -1514,6 +1656,7 @@ components:
       properties:
         held:
           type: boolean
+          const: true
           description: True when the relayer has retained the claim.
     RelayerPayout:
       type: object
@@ -1630,7 +1773,8 @@ components:
       properties:
         code:
           $ref: '#/components/schemas/ErrorCode'
-          description: Machine-readable cause, such as alreadySpent or conflict.
+          enum: [alreadySpent, conflict]
+          description: alreadySpent on a private transfer or withdrawal, conflict on a deposit shield or rescue.
         error:
           type: string
           description: Human-readable detail.
@@ -1668,10 +1812,10 @@ components:
           description: Token amount to shield before fees, in base units.
         validAfter:
           $ref: '#/components/schemas/UnixSeconds'
-          description: Lower time bound of the token authorization, in Unix seconds.
+          description: Lower time bound in Unix seconds. The relayer accepts 0 or a time at least two minutes in the past.
         validBefore:
           $ref: '#/components/schemas/UnixSeconds'
-          description: Authorization expiry in Unix seconds.
+          description: Expiry in Unix seconds. Leave at least 15 minutes for inclusion and respect deposits.maxValidity.
         note:
           $ref: '#/components/schemas/RelayerNote'
           description: RAILGUN shield destination and ciphertext.

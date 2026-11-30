@@ -20,7 +20,13 @@ def resolve(spec, item):
     if "$ref" not in item:
         return item
     group, name = item["$ref"].split("/")[-2:]
-    return {**spec["components"][group][name], **item}
+    definition = spec["components"][group][name]
+    merged = {**definition, **item}
+    if "properties" in item and "properties" in definition:
+        # A false property schema excludes a forward-only field in a reverse response.
+        properties = {**definition["properties"], **item["properties"]}
+        merged["properties"] = {key: prop for key, prop in properties.items() if prop is not False}
+    return merged
 
 
 def type_label(spec, schema, reference):
@@ -103,11 +109,11 @@ def curl_example(spec, path, operation, params, body):
     for param in params:
         if param["in"] == "path":
             env = re.sub(r"(?<!^)(?=[A-Z])", "_", param["name"]).upper()
-            hints.append(f"Set `{env}` to the `{param['name']}` returned by the maker.")
+            hints.append(f"Set `{env}` to the ID from the maker. {param['description']}")
             url = url.replace("{" + param["name"] + "}", "${" + env + ":?}")
         elif param["in"] == "header":
-            hints.append("To include the optional `ZecSwap-Ticket` header, set `SWAP_TICKET` to the ticket from acceptance. Otherwise, remove the header line.")
-            headers.append(f'-H "{param["name"]}: ${{SWAP_TICKET:?}}"')
+            hints.append("Set `SWAP_TICKET` to the ticket from acceptance to include it.")
+            headers.append(f'-H "{param["name"]}: ${{SWAP_TICKET:-}}"')
     flags = "-isS" if "204" in operation["responses"] else "-sS"
     command = [f'curl {flags} "{url}"', *headers]
     if body:
@@ -125,14 +131,20 @@ def curl_example(spec, path, operation, params, body):
 
 def example_tabs(spec, path, operation, params, body, responses):
     tabs = [("cURL", curl_example(spec, path, operation, params, body))]
+    error_examples = []
     for status, response in responses.items():
         media = response.get("content", {}).get("application/json")
         if media:
             samples = json_examples(spec, media, f"HTTP {status}")
             if samples:
-                tabs.append((f"{status} JSON", samples))
+                if status.startswith("2"):
+                    tabs.append((f"{status} JSON", samples))
+                else:
+                    error_examples.extend(samples)
         elif status == "204":
             tabs.append(("204 No Content", [response["description"]]))
+    if error_examples:
+        tabs.append(("Error examples", error_examples))
     return "\n\n".join(
         f'=== "{label}"\n\n' + indent("\n\n".join(block for block in content if block), "    ")
         for label, content in tabs
@@ -173,14 +185,21 @@ def endpoint_page(spec, path, method, operation):
         meaning = response["description"]
         for header, detail in response.get("headers", {}).items():
             meaning += f" `{header}` — {detail['description']}"
-        result_type = type_label(spec, media["schema"], TYPES) if media else "Empty"
-        errors.append((status_label, result_type, meaning))
-        if media:
-            error_shapes[result_type] = resolve(spec, media["schema"])
+        formats = []
+        for mime in response.get("content", {}):
+            if mime == "application/json":
+                schema = media["schema"]
+                name = schema["$ref"].split("/")[-1]
+                error_shapes[name] = spec["components"]["schemas"][name]
+                formats.append(f"[{name}]({TYPES}#{name.lower()})")
+            else:
+                formats.append(f"`{mime}`")
+        code_schema = media["schema"].get("properties", {}).get("code", {}) if media else {}
+        codes = [code_schema["const"]] if "const" in code_schema else code_schema.get("enum", [])
+        errors.append((status_label, " or ".join(formats), ", ".join(f"`{c}`" for c in codes) or "Varies", meaning))
     if errors:
-        parts += ["### Errors", table(["HTTP", "Body", "Meaning"], errors)]
-        for shape in error_shapes.values():
-            name = shape["$ref"].split("/")[-1]
+        parts += ["### Errors", table(["HTTP", "Body", "JSON code", "Meaning"], errors)]
+        for name, shape in error_shapes.items():
             parts.append(f'??? info "{name} fields"\n\n' + indent(fields(spec, shape, TYPES), "    "))
     return "\n\n".join(part for part in parts if part) + "\n"
 

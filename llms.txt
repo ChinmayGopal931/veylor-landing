@@ -35,9 +35,9 @@
 - [The app](https://github.com/ChinmayGopal931/vizor-fork)
 - [The bridge](https://github.com/ChinmayGopal931/zecSwap): the protocol in full.
 - [Mainnet bridge contract](https://etherscan.io/address/0x5c02d1b77993ff53d65fe55e181957f2f9aa2a55#code), with verified source on Etherscan.
-- [Sepolia bridge contract used by the public API](https://sepolia.etherscan.io/address/0x62ce626c5a30528b8ee33145d491785082a6cf8a#code), listed as unverified on Etherscan.
+- [Sepolia bridge contract used by the public API](https://sepolia.etherscan.io/address/0x62ce626c5a30528b8ee33145d491785082a6cf8a#code), with verified source on Etherscan.
 
 ## Elsewhere
 
 - [X](https://x.com/veylorwallet)
-- [Telegram](https://t.me/veylorwallet)
+- [Telegram](https://telegram.me/veylorwallet)
