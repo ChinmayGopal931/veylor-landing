@@ -4,7 +4,7 @@ The quote gives two amounts. `depositZat` is the ZEC sent to the joint shielded 
 
 ## Swap size limits
 
-Veylor is introducing a **5–50 USDC** range per mainnet bridge swap, in either direction. Both endpoints are inclusive. The limit applies to the **gross USDC amount in escrow**. For a ZEC-to-USDC swap, the amount you receive can be smaller after fees. For a USDC-to-ZEC swap, your wallet needs enough USDC to cover the escrow and funding fees. The ZEC equivalent moves with the quote.
+Each mainnet bridge swap is **5–50 USDC**, in either direction. Both endpoints are inclusive. The limit applies to the **gross USDC amount in escrow**. For a ZEC-to-USDC swap, the amount you receive can be smaller after fees. For a USDC-to-ZEC swap, your wallet needs enough USDC to cover the escrow and funding fees. The ZEC equivalent moves with the quote.
 
 The public testnet maker currently quotes **5–50 tUSD**. Makers can change their limits. Before funding, request a fresh quote on the network you intend to use and check its amount, fees and expiry. [Discover the current testnet range](../quickstart.md#discover-the-current-swap-limits)
 

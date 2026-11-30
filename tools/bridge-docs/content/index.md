@@ -31,4 +31,4 @@ With a transparent Zcash deposit, the destination and ZEC amount are public. Vey
 
 ## Availability
 
-The wallet bridge runs on **mainnet** in a capped beta. Veylor is introducing a range of **5–50 USDC per swap**. Developers can request a quote and check current limits on the **public testnet API**. The public mainnet API is coming soon. [Swap size limits](bridge/fees.md#swap-size-limits) · [Testnet quickstart](quickstart.md) · [Networks and availability](networks.md) · [Wallet releases](releases.md)
+The wallet bridge runs on **mainnet** in a capped beta. Each swap is **5–50 USDC**. Developers can request a quote and check current limits on the **public testnet API**. The public mainnet API is coming soon. [Swap size limits](bridge/fees.md#swap-size-limits) · [Testnet quickstart](quickstart.md) · [Networks and availability](networks.md) · [Wallet releases](releases.md)

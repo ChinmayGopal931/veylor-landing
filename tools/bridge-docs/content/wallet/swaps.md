@@ -2,7 +2,7 @@
 
 From Home, open your 0zkUSDC balance and choose **Bridge**. Select the direction, then review the amounts, fees and expiry before authorizing the swap.
 
-Veylor is introducing a **5–50 USDC** range for the mainnet beta. It applies to the USDC exchanged in one swap, in either direction. The wallet’s current quote gives the corresponding ZEC amount and fees. [Swap size limits](../bridge/fees.md#swap-size-limits)
+In the mainnet beta, one swap is **5–50 USDC**, in either direction, and Veylor tells you the least or the most to enter. The wallet’s current quote gives the corresponding ZEC amount and fees. [Swap size limits](../bridge/fees.md#swap-size-limits)
 
 ## From ZEC to 0zkUSDC
 
