@@ -7,6 +7,9 @@
   },
   "android_certificate_sha256": "83f16e2037b09e731e51b3472466db43c4a962ada1fb4e40eaa4c3215a2174f5",
   "summaries": {
+    "veylor-android/v1.0.7": "Bridges move to the market maker's new contract, which earlier versions can't use, and one bridge is 5 to 50 USDC.",
+    "veylor-linux/v0.9.5": "Bridges move to the market maker's new contract, which earlier versions can't use, and one bridge is 5 to 50 USDC.",
+    "veylor-windows/v0.9.5": "Bridges move to the market maker's new contract, which earlier versions can't use, and one bridge is 5 to 50 USDC.",
     "veylor-android/v1.0.6": "Sends and bridges wait for Ethereum after a lost answer, refunds no longer stick when fees rise, and 0zkUSDC keeps your language to itself.",
     "veylor-linux/v0.9.4": "Sends and bridges wait for Ethereum after a lost answer, refunds no longer stick when fees rise, and 0zkUSDC keeps your language to itself.",
     "veylor-windows/v0.9.4": "The first Windows release: the neon look and 0zkUSDC, as on Linux.",
