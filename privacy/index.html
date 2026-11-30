@@ -49,7 +49,7 @@
   </svg>
 </a>
 <h1>Veylor Privacy Policy</h1>
-<p class="updated">Last updated: November 29, 2026</p>
+<p class="updated">Last updated: November 30, 2026</p>
 
 <p>Veylor is a self-custody Zcash wallet for iPhone and Android, published by Zapp LLC ("Zapp", "we", "us"). Veylor has no account system and never holds your funds: your recovery phrase, keys and wallet data stay on your device. This policy explains what the app keeps on your device, which network services it talks to, and the little information we receive.</p>
 
@@ -83,9 +83,9 @@
   <li><strong>Private queries</strong> are optional. The selected Zcash private information retrieval server answers supported lookups without receiving the raw transaction ID or transparent address. It can see the range of records queried and the timing. <a href="https://docs.veylor.cash/concepts/private-queries/">Private queries on Zcash</a></li>
   <li><strong>Prices:</strong> CoinGecko, for the ZEC price on Home. If you turn on "Use market prices" for the portfolio chart, a public price server (<code>zapp-pricing-engine.majorworker.workers.dev</code>) for daily ZEC/USD history. Chart requests carry only the coin, the currency and a date range, nothing about your wallet.</li>
   <li><strong>Swaps:</strong> NEAR Intents (<code>1click.chaindefuser.com</code>) for the quotes and swaps you request, which includes the assets, amounts and addresses of each swap. The app also reads a public on/off switch for swaps from <code>functions.vizor.cash</code>.</li>
-  <li><strong>USDC swaps on Ethereum.</strong> The zecSwap service (<code>zecswap-mainnet.pepeman931.workers.dev</code>) receives the requests to quote, settle and relay your swaps. The built-in Ethereum RPC provider or the provider you choose in Settings sees the app’s chain reads.</li>
+  <li><strong>USDC swaps on Ethereum.</strong> The zecSwap service (<code>api.veylor.cash</code>) receives the requests to quote, settle and relay your swaps. The built-in Ethereum RPC provider or the provider you choose in Settings sees the app’s chain reads.</li>
   <li><strong>Railgun history.</strong> Anon’s archive (<code>digest.anon.inc</code>) serves public files for large mainnet syncs when the archive setting is enabled. Railgun’s indexer (<code>rail-squid.squids.live</code>) receives requests for public pool records. Your wallet identifies its notes on your device. <a href="https://docs.veylor.cash/concepts/digest-sync/">Digest sync and Railgun history</a></li>
-  <li><strong>Railgun screening.</strong> Veylor sends blinded note identifiers and proofs to <code>ppoi.fdi.network</code>. The node can associate identifiers queried together. The wallet downloads proving files from <code>ipfs-lb.com</code> or the mirror at <code>railgun-artifacts.pepeman931.workers.dev</code>. <a href="https://docs.veylor.cash/concepts/proof-service/">Where screening requests go</a></li>
+  <li><strong>Railgun screening.</strong> Veylor sends blinded note identifiers and proofs to <code>ppoi.fdi.network</code>. The node can associate identifiers queried together. The wallet downloads proving files from <code>ipfs-lb.com</code> or Veylor’s proving-file mirror. <a href="https://docs.veylor.cash/concepts/proof-service/">Where screening requests go</a></li>
   <li><strong>Coinholder voting</strong> (optional): the voting servers at <code>valargroup.dev</code> and <code>valargroup.org</code>, when you take part in a poll.</li>
   <li><strong>Updates on the Mac:</strong> the Mac app checks GitHub (<code>github.com</code>), where Veylor's Mac releases are published, for new versions, and downloads updates from there. Like any download, GitHub sees the request's IP address.</li>
   <li><strong>Websites you open</strong> from the app, such as block explorers or payment links, under those sites' own policies.</li>

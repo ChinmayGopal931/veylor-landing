@@ -1,4 +1,4 @@
-# Swap ZEC and 0zkUSDC
+# Swap ZEC and 0zkUSDC <span class="docs-icon-pair" aria-hidden="true"><span class="docs-icon icon-zec" aria-hidden="true"></span><span class="docs-icon icon-0zkusdc" aria-hidden="true"></span></span>
 
 From Home, open your 0zkUSDC balance and choose **Bridge**. Select the direction, then review the amounts, fees and expiry before authorizing the swap.
 

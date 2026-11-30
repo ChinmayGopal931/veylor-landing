@@ -32,19 +32,21 @@ A *forward swap* exchanges shielded TAZ for Sepolia tUSD. Choose where to receiv
 
 ## Reverse API reference
 
-A *reverse swap* exchanges Railgun tUSD for shielded TAZ. Check that maker info reports `reverseEnabled: true` before requesting a reverse quote.
+A *reverse swap* exchanges public or Railgun tUSD for shielded TAZ. Check that maker info reports `reverseEnabled: true` before requesting a reverse quote.
 
 1. **Quote and accept.** The wallet commits its refund note, accepts the quote and starts watching the joint Zcash account. [Request a reverse quote](api/endpoints/quote-reverse.md) · [Accept a reverse quote](api/endpoints/accept-reverse.md)
-2. **Fund escrow.** When the relayer offers reverse funding, submit the wallet’s prepared Railgun transaction. Check its confirmation on Sepolia and follow the maker’s progress. [Fund reverse escrow](api/endpoints/fund-reverse.md) · [Get swap status](api/endpoints/get-reverse-status.md)
+2. **Fund escrow.** For public tUSD, approve the quoted amount and call `openReverse` from the funding account. For 0zkUSDC, submit the wallet’s prepared Railgun transaction through the funding relayer. Check its confirmation on Sepolia and follow the maker’s progress. [Fund reverse escrow](api/endpoints/fund-reverse.md) · [Get swap status](api/endpoints/get-reverse-status.md)
 3. **Receive TAZ or recover a refund.** Once the wallet independently verifies the full, spendable Zcash deposit, it can authorize settlement. After the maker claims, the wallet sweeps the TAZ. For an interrupted swap, check the escrow stage and refund deadline before taking action. [Mark escrow ready](api/endpoints/ready-reverse.md) · [Refund eligibility and CLI commands](bridge/recovery.md#refund-a-testnet-return-swap)
+
+The public funding account pays Sepolia gas. Both routes send a refund to the Railgun wallet that owns the committed note. [USDC → ZEC in the CLI guide](quickstart.md#swap-public-usdc-for-zec)
 
 ### Spend the forward payout
 
-The round-trip example uses the forward wallet’s Railgun balance to fund a return swap. Use the pinned Rust client and local prover with the sizes and spending caps in the current quickstart. [Testnet return commands](quickstart.md#use-the-payout-for-a-return-swap) · [Pinned example source](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip)
+The round-trip example uses the forward wallet’s Railgun balance to fund a return swap. Use the pinned Rust client and local prover with the sizes and spending caps in the current quickstart. [Testnet return commands](quickstart.md#use-the-payout-for-a-return-swap) · [Pinned example source](https://github.com/ChinmayGopal931/zecSwap/tree/5cfa7de7828005711dec2bdb127ab1e9fa819bb3/examples/testnet-roundtrip)
 
-1. **Wait for spendable tUSD.** Reopen the same Railgun account and match its `0zk` address to the forward payout. A confirmed payout may show `ShieldPending` during screening. Wait for `Spendable` before accepting a reverse quote. Budget for the escrow, `reverseFunding.fee` and Railgun’s unshield fee. [Railgun screening](concepts/screening.md) · [Sepolia balance reader](https://github.com/ChinmayGopal931/zecSwap/blob/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/crates/zecswap-railgun/engine/balance.cjs)
+1. **Wait for spendable tUSD.** Reopen the same Railgun account and match its `0zk` address to the forward payout. A confirmed payout may show `ShieldPending` during screening. Wait for `Spendable` before accepting a reverse quote. Budget for the escrow, `reverseFunding.fee` and Railgun’s unshield fee. [Railgun screening](concepts/screening.md) · [Sepolia balance reader](https://github.com/ChinmayGopal931/zecSwap/blob/5cfa7de7828005711dec2bdb127ab1e9fa819bb3/crates/zecswap-railgun/engine/balance.cjs)
 2. **Prepare funding locally.** Reserve a fresh swap index, accept the quote and start watching for the Zcash deposit. Prove the token approval, signed escrow call, relayer fee and shielded change together in a Railgun V2 Relay Adapt transaction. Save the prepared transaction before submitting it. If the request times out, check escrow before retrying the same proof. [Funding request and fields](api/endpoints/fund-reverse.md) · [Wallet implementation](https://github.com/ChinmayGopal931/vizor-fork/blob/d2a6430e9cfac488dc685c4b13cd62a591908ad9/android/railgun-web/src/reverse.js)
-3. **Confirm settlement.** After the full Zcash deposit becomes spendable, call `ReverseUser::ready`. The maker’s Ethereum claim reveals the share that `receive_key` needs to sweep the joint account. The return is complete when that sweep is mined. [Settlement and recovery](https://github.com/ChinmayGopal931/zecSwap/blob/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/docs/reverse-flow.md#waiting-cancellation-and-recovery)
+3. **Confirm settlement.** After the full Zcash deposit becomes spendable, call `ReverseUser::ready`. The maker’s Ethereum claim reveals the share that `receive_key` needs to sweep the joint account. The return is complete when that sweep is mined. [Settlement and recovery](https://github.com/ChinmayGopal931/zecSwap/blob/5cfa7de7828005711dec2bdb127ab1e9fa819bb3/docs/reverse-flow.md#waiting-cancellation-and-recovery)
 
 ## Build a wallet integration
 

@@ -1,4 +1,4 @@
-# Shield and send ZEC
+# Shield and send ZEC <span class="docs-icon icon-zec" aria-hidden="true"></span>
 
 Shielding moves ZEC from a transparent Zcash balance into a shielded pool on the same chain. The asset stays ZEC. Use the bridge when you want to exchange that ZEC for USDC on Ethereum.
 

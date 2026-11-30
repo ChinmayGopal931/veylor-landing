@@ -30,7 +30,7 @@ shasum -a 256 veylor-1.0.6-14.apk
 
 A match establishes that your file has the published bytes. To check who built those bytes and which source revision they used, verify the build record as well.
 
-## Linux and Windows
+## Linux and Windows <span class="docs-icon-pair" aria-hidden="true"><span class="docs-icon icon-linux" aria-hidden="true"></span><span class="docs-icon icon-windows" aria-hidden="true"></span></span>
 
 Under the file you downloaded, open **Verification commands** and run the build check with GitHub CLI. It verifies the file against a signed attestation and checks the repository, the platform’s workflow and the full source commit. For example, this command checks the x64 Debian package from Linux v0.9.4. [GitHub CLI](https://cli.github.com/) · [Linux v0.9.4](https://veylor.cash/releases/#v-linux-0.9.4)
 
@@ -40,7 +40,7 @@ gh attestation verify veylor_0.9.4_amd64.deb --repo ChinmayGopal931/vizor-fork -
 
 A successful command exits with status zero. GitHub’s build record and Windows publisher signing are separate checks. The Windows v0.9.4 installers ship without an Authenticode publisher signature. Older entries labeled **No build record** offer checksum verification only. [Windows v0.9.4](https://veylor.cash/releases/#v-windows-0.9.4) · [GitHub verification options](https://cli.github.com/manual/gh_attestation_verify)
 
-## Android
+## Android <span class="docs-icon icon-android" aria-hidden="true"></span>
 
 For a direct APK, download the installable APK **and** the matching `-unsigned.apk` from the same release. The unsigned file is the build GitHub attests. Veylor signs the installable file afterward. The commands below use v1.0.6, build 14. [Android v1.0.6](https://veylor.cash/releases/#v-android-1.0.6)
 
@@ -78,7 +78,7 @@ apksigcopier compare veylor-1.0.6-14.apk --unsigned veylor-1.0.6-14-unsigned.apk
 
 For Google Play, update through the Veylor Play listing. The Play and direct-download channels use different signing certificates. If Android reports a signature conflict, keep your existing wallet installed and contact support. [Veylor on Google Play](https://play.google.com/store/apps/details?id=com.veylor.app)
 
-## iPhone and Mac
+## iPhone and Mac <span class="docs-icon-pair" aria-hidden="true"><span class="docs-icon icon-iphone" aria-hidden="true"></span><span class="docs-icon icon-mac" aria-hidden="true"></span></span>
 
 The releases page links to Veylor’s iPhone TestFlight beta and lists Mac availability. Use the channel shown for your platform. The downloadable wallet checks above apply to the files listed for Android, Linux and Windows. [Wallet releases](https://veylor.cash/releases/)
 

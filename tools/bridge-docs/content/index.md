@@ -15,7 +15,7 @@ With a transparent Zcash deposit, the destination and ZEC amount are public. Vey
 - **[Use the wallet](wallet/index.md)**
   Install Veylor, back up your recovery phrase and receive your first payment.
 - **[Integrate the bridge into your wallet](api.md#build-a-wallet-integration)**
-  Use the public testnet API to quote and settle swaps from your own wallet.
+  Use the public testnet API to quote and settle swaps from your own wallet. To try the CLI, [set up a Railgun wallet on Sepolia](quickstart.md#set-up-your-railgun-wallet).
 - **[Understand the bridge](protocol.md#watch-a-forward-swap)**
   Follow a swap from the first quote to settlement or refund.
 - **[Build with an AI agent](ai/index.md)**

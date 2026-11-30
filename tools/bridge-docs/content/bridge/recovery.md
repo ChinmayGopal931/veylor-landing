@@ -32,7 +32,9 @@ If Railgun returns the payout to the swap’s vault, open **View refunds** and c
 
 ### Refund a testnet return swap
 
-From the original checkout, restore the same testnet settings, wallet directory and Railgun scan settings. Stop any running `settle` process before requesting a refund. Check the on-chain stage and deadlines locally. Keep wallet state files and signed refund requests out of support messages. [Testnet settings](../quickstart.md#connect-to-testnet) · [Pinned return client setup](https://github.com/ChinmayGopal931/zecSwap/tree/2d88c3ca9f1bbc9188e3e94bf8c055434ad37caa/examples/testnet-roundtrip)
+For both public tUSD and 0zkUSDC funding, a refund goes to the Railgun wallet derived from the original CLI seed.
+
+From the original checkout, restore the same testnet settings, wallet directory and Railgun scan settings. Stop any running `settle` process before requesting a refund. Check the on-chain stage and deadlines locally. Keep wallet state files and signed refund requests out of support messages. [Testnet settings](../quickstart.md#connect-to-testnet) · [Pinned return client setup](https://github.com/ChinmayGopal931/zecSwap/tree/5cfa7de7828005711dec2bdb127ab1e9fa819bb3/examples/testnet-roundtrip)
 
 ```bash title="Check the reverse escrow"
 ./target/debug/veylor-reverse status

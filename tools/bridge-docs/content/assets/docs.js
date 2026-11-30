@@ -118,3 +118,35 @@ if (walkthrough) {
   });
   walkthrough.closest('p').before(frame);
 }
+
+// Open the route when a link points to a step in a hidden tab.
+function showLinkedSwap() {
+  const step = document.getElementById(location.hash.slice(1));
+  const panel = step?.closest('.tabbed-block');
+  if (!panel || panel.getClientRects().length) return;
+  const panels = panel.parentElement;
+  const index = Array.from(panels.children).indexOf(panel);
+  const tab = panels.parentElement.querySelectorAll(':scope > input[type="radio"]')[index];
+  if (tab) {
+    tab.click();
+    step.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', showLinkedSwap);
+showLinkedSwap();
+
+// Keep the native route labels and links accessible when showing the wallet artwork.
+for (const label of document.querySelectorAll('#choose-a-swap + .tabbed-set .tabbed-labels label')) {
+  const assets = label.textContent.trim().split(' → ');
+  if (assets.length !== 2 || assets.some(asset => !['ZEC', 'USDC', '0zkUSDC'].includes(asset))) continue;
+  const icons = document.createElement('span');
+  icons.className = 'swap-route-icons';
+  icons.setAttribute('aria-hidden', 'true');
+  for (const asset of assets) {
+    if (icons.childElementCount) icons.append('→');
+    const icon = document.createElement('span');
+    icon.className = 'docs-icon icon-' + asset.toLowerCase();
+    icons.append(icon);
+  }
+  (label.querySelector('a') || label).prepend(icons);
+}
