@@ -27,6 +27,7 @@
 - [API index for LLMs](https://docs.veylor.cash/llms.txt) links to the OpenAPI schema, endpoint Markdown and instructions for discovering the maker’s current swap limits.
 - [Testnet bridge API for agents](https://docs.veylor.cash/llm.txt): complete guide to quoting and swapping TAZ for Sepolia tUSD with the public gateway and local wallet CLI, and integrating the bridge into a wallet.
 - [Privacy policy](https://veylor.cash/privacy/): what the app keeps on the device and every network service it contacts.
+- [Terms of use](https://veylor.cash/terms/): self-custody, swaps through NEAR Intents and its required disclosures, the bridge, and the jurisdictions where Veylor is not offered.
 - [Support Veylor](https://veylor.cash/support-veylor/): the ZEC donation address.
 - [Contact](https://docs.veylor.cash/contact/) lists wallet support and community channels.
 

@@ -9,6 +9,7 @@ HTML, no build step.
 | `index.html` | https://veylor.cash: the home page. The hero leads with the wallet and the bridge built into it; then what the wallet holds, getting paid in 0zkUSDC (a Receive card that switches between USDC and 0zkUSDC), the rest of the app, its languages (pills that switch a line of the app's words), why the bridge needs no trust, private DeFi (coming soon, greyed out), Railgun, open source and attestable (a terminal that types a real `gh attestation verify`), the FAQ (`#faq`), and getting the app (`#beta`). https://veylor.cash/#support, the support URL the App Store listing and the footers use, lands on the FAQ's contact line |
 | `how-it-works/index.html` | https://veylor.cash/how-it-works/: the bridge in one animated figure (the stage: four steps when a swap settles, and the same swap stalling), the comparison with NEAR Intents (`#compare`), and what happens if something goes wrong. The protocol's own detail stays in the bridge's README, linked from the page |
 | `privacy/index.html` | https://veylor.cash/privacy/ |
+| `terms/index.html` | https://veylor.cash/terms/: the terms of use, which the App Store listing and review notes link to. Its restricted jurisdictions (section 3) must match the countries the App Store listing leaves out, and its NEAR Intents section (5) carries the disclosures the 1Click API terms require of integrators (sections 4.2, 4.6, 6.7 and 10.5) |
 | `support-veylor/index.html` | https://veylor.cash/support-veylor/: the ZEC donation address and its QR code (see below), linked from every footer |
 | `releases/index.html` | https://veylor.cash/releases/: every release, each file with its size, SHA-256 and build attestation, how to check a download, and each release's notes. Written by `tools/build-releases.py`, never by hand (below) |
 | `tools/` | `build-releases.py`, which writes the releases page, `releases.json`, the words it can't take from GitHub, and `frame-screens.py`, which draws the devices around the app's screens |
@@ -19,7 +20,7 @@ HTML, no build step.
 | `art/app-desktop.webp`, `art/app-phone.webp`, `art/app-0zkusdc.webp` | the app's own screens on the home page (below) |
 | `art/og.png` | the share image, 1200×630, that every page's `og:image` and `twitter:image` name |
 | `404.html` | what GitHub Pages serves for an address that is no page: a line, links back, and the top bar and footer copied from `how-it-works/index.html`. Search engines are told not to index it |
-| `robots.txt`, `sitemap.xml` | for search engines: everything may be crawled, and the five pages with the day each last changed (below) |
+| `robots.txt`, `sitemap.xml` | for search engines: everything may be crawled, and the six pages with the day each last changed (below) |
 | `llms.txt` | the site's facts and pages as plain text, for language models (below) |
 | `site.webmanifest` | names the site "Veylor", with its icon and colours, where a browser adds it to a home screen |
 | `CNAME` | tells GitHub Pages to serve the site on veylor.cash |
@@ -166,7 +167,7 @@ and "Keeping the copy true" apply to them:
 - The home page's `<h1>` is the hero's headline (`.tagline`), and the wordmark
   above it is an image named Veylor. `.tagline` sets every property a browser
   gives a heading, so it draws as the paragraph it was.
-- `404.html` holds its own copy of the top bar and footer, as `privacy/` and
+- `404.html` holds its own copy of the top bar and footer, as `privacy/`, `terms/` and
   `support-veylor/` hold the footer: change them with the others.
 
 ## Publish on GitHub Pages
