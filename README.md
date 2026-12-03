@@ -76,12 +76,14 @@ notes, the commit its tag names, its files' sizes and SHA-256 digests, and
 each file's build attestation, and it refuses to write the page when:
 
 - a release's `SHA256SUMS` disagrees with GitHub's digests;
-- an attestation names another repository or workflow;
+- an attestation names another repository (its current name, or a former
+  one in `former_repos`) or workflow;
 - a file's attestations name no build of its tag's commit;
 - a signed APK has no attested unsigned build beside it.
 
 `tools/releases.json` holds the rest: each platform card's words and links,
-the file labels, a short summary per release, and the Android APK's signing
+the file labels, a short summary per release, the repository's former names
+(a release verifies with the name it was signed under), and the Android APK's signing
 certificate (its SHA-256, as `apksigner verify --print-certs` prints it). The
 page loads nothing from GitHub; its links go there only when clicked. The top
 bar, footer and platform icons come from `how-it-works/index.html` and the

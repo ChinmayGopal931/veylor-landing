@@ -33,6 +33,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "tools" / "releases.json").read_text())
 REPO = CONFIG["repo"]
 GITHUB = f"https://github.com/{REPO}"
+# An attestation keeps the name the repository had when it was signed, so a
+# release from before a rename verifies with the former name.
+SIGNED_AS = {f"https://github.com/{name}": name for name in (REPO, *CONFIG.get("former_repos", []))}
 TAG = re.compile(r"veylor-(android|linux|macos|windows)/v(\d+\.\d+\.\d+)")
 PLATFORM_NAMES = {"android": "Android", "linux": "Linux", "macos": "Mac", "windows": "Windows"}
 SLSA_PROVENANCE = "https://slsa.dev/provenance/v1"
@@ -174,13 +177,14 @@ def attestation(tag: str, platform: str, commit: str, f: dict):
             continue
         build = statement["predicate"]["buildDefinition"]
         source = build["externalParameters"]["workflow"]
-        if source.get("repository") != GITHUB or source.get("path") != workflow:
+        if source.get("repository") not in SIGNED_AS or source.get("path") != workflow:
             fail(f"{tag}: {f['name']} is attested by {source.get('repository')} {source.get('path')}")
         built_from = build["resolvedDependencies"][0]["digest"]["gitCommit"]
         if built_from != commit:
             continue
         run = statement["predicate"]["runDetails"]["metadata"]["invocationId"]
-        return {"run": re.sub(r"/attempts/\d+$", "", run), "commit": built_from}
+        return {"run": re.sub(r"/attempts/\d+$", "", run), "commit": built_from,
+                "repo": SIGNED_AS[source["repository"]]}
     fail(f"{tag}: {f['name']} is attested, but by no build of {commit[:9]}, the commit its tag names")
 
 
@@ -213,12 +217,15 @@ def load_releases() -> list[dict]:
                 unsigned = by_name.get(f["signed_from"])
                 if not unsigned or not unsigned["build"]:
                     fail(f"{tag}: {f['name']} is signed from {f['signed_from']}, which the release lacks or nothing attests")
+        signed_as = {f["build"]["repo"] for f in files if f["build"]}
+        if len(signed_as) > 1:
+            fail(f"{tag}: its files are attested under {sorted(signed_as)}")
         files.sort(key=lambda f: (f["order"], f["name"]))
         found.append({
             "tag": tag, "platform": platform, "version": version, "commit": commit,
             "title": release["name"] or tag, "notes": release["body"] or "",
             "published": release["published_at"], "prerelease": release["prerelease"],
-            "url": release["html_url"], "files": files,
+            "url": release["html_url"], "files": files, "repo": next(iter(signed_as), REPO),
         })
     found.sort(key=lambda r: r["published"], reverse=True)
     return found
@@ -435,8 +442,9 @@ def cmd(command: str, label: str = "") -> str:
 
 def attest_cmd(filename: str, release: dict) -> str:
     workflow = CONFIG["workflows"][release["platform"]]
-    return (f"gh attestation verify {filename} --repo {REPO} "
-            f"--signer-workflow {REPO}/{workflow} --source-digest {release['commit']}")
+    repo = release["repo"]
+    return (f"gh attestation verify {filename} --repo {repo} "
+            f"--signer-workflow {repo}/{workflow} --source-digest {release['commit']}")
 
 
 def verify_section(latest: dict) -> str:
