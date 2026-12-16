@@ -4,12 +4,12 @@ Swap testnet ZEC (**TAZ**) for Sepolia **tUSD**, or swap back. Choose **USDC** f
 
 ??? example "First time? Set up the testnet CLI"
 
-    **1. Build the CLI.** On Linux or macOS, install Git, rustup and a C/C++ toolchain. On Debian, also install `make`, `g++`, `pkg-config` and `libssl-dev`. Run the following commands in one terminal. The checkout includes the public Railgun balance reader and return-swap example.
+    **1. Build the CLI.** On Linux or macOS, install Git, rustup and a C/C++ toolchain. On Debian, also install `make`, `g++`, `pkg-config` and `libssl-dev`. Run the following commands in one terminal. The checkout includes the public Railgun balance reader and return-swap example. It builds Zcash transactions for NU8, which Zcash testnet activated at block 4,726,000. Builds of earlier revisions can't send TAZ. If you set up before December 16, run `git fetch` in your checkout, check out this revision and build the CLI and the return-swap client again.
 
     ```bash title="Download and build"
     git clone https://github.com/ChinmayGopal931/zecSwap.git
     cd zecSwap
-    git checkout --detach 5cfa7de7828005711dec2bdb127ab1e9fa819bb3
+    git checkout --detach 0bfb52f5f964b417ffff10726cc25dc6d28cd120
     rustup toolchain install 1.92.0 --profile minimal
     cargo +1.92.0 build --locked --target-dir target -p zecswap-cli
     ```
@@ -71,7 +71,7 @@ Swap testnet ZEC (**TAZ**) for Sepolia **tUSD**, or swap back. Choose **USDC** f
     export RAILGUN_CREATION_BLOCK=12240000
     ```
 
-    **3. Show your receiving address.** Run the reader in the same terminal. Look for `address` starting with `0zk`. A fresh wallet shows `"spendable":"0"`. When you reopen the terminal, use the same wallet folder, settings and block number. [Reader source](https://github.com/ChinmayGopal931/zecSwap/blob/5cfa7de7828005711dec2bdb127ab1e9fa819bb3/examples/testnet-roundtrip/fund.cjs)
+    **3. Show your receiving address.** Run the reader in the same terminal. Look for `address` starting with `0zk`. A fresh wallet shows `"spendable":"0"`. When you reopen the terminal, use the same wallet folder, settings and block number. [Reader source](https://github.com/ChinmayGopal931/zecSwap/blob/0bfb52f5f964b417ffff10726cc25dc6d28cd120/examples/testnet-roundtrip/fund.cjs)
 
     ```bash title="Show your Railgun address and balance"
     node examples/testnet-roundtrip/fund.cjs balance
@@ -114,7 +114,7 @@ Swap testnet ZEC (**TAZ**) for Sepolia **tUSD**, or swap back. Choose **USDC** f
     node examples/testnet-roundtrip/fund.cjs balance
     ```
 
-    **2. Build the return-swap CLI.** Run this once from the `zecSwap` folder. [Public return-swap example](https://github.com/ChinmayGopal931/zecSwap/tree/5cfa7de7828005711dec2bdb127ab1e9fa819bb3/examples/testnet-roundtrip)
+    **2. Build the return-swap CLI.** Run this once from the `zecSwap` folder. [Public return-swap example](https://github.com/ChinmayGopal931/zecSwap/tree/0bfb52f5f964b417ffff10726cc25dc6d28cd120/examples/testnet-roundtrip)
 
     ```bash title="Build the return client"
     cargo +1.92.0 build --locked --target-dir target --manifest-path examples/testnet-roundtrip/Cargo.toml
